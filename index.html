@@ -99,6 +99,15 @@
             border-radius: 4px;
         }
 
+        /* Active audio paragraph highlight */
+        .audio-active-para {
+            background-color: #eef2ff;
+            box-shadow: 0 0 0 2px #6366f1;
+            padding: 12px 16px;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+        }
+
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -130,7 +139,13 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <h4 id="vocab-word-title" class="font-display text-xl font-bold text-slate-900 mb-1">Word</h4>
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <h4 id="vocab-word-title" class="font-display text-xl font-bold text-slate-900">Word</h4>
+                <button onclick="speakCurrentVocab()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Dengarkan Pelafalan">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>Lafalkan</span>
+                </button>
+            </div>
             <p id="vocab-word-type" class="text-xs text-slate-500 italic mb-3">Verb (Kata Kerja)</p>
             <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
                 <p class="text-xs text-slate-500 mb-1">Arti Bahasa Indonesia:</p>
@@ -245,6 +260,10 @@
                     <i class="fa-solid fa-house w-5 text-center"></i>
                     <span>Beranda & Progres</span>
                 </button>
+                <button onclick="switchTab('tujuan')" data-tab="tujuan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-bullseye w-5 text-center"></i>
+                    <span>Tujuan Pembelajaran</span>
+                </button>
                 <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
                     <i class="fa-solid fa-layer-group w-5 text-center"></i>
                     <span>Modul Materi</span>
@@ -325,6 +344,10 @@
                                     <i class="fa-solid fa-play"></i>
                                     <span>Lanjutkan Belajar</span>
                                 </button>
+                                <button onclick="switchTab('tujuan')" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-white/25 font-medium rounded-xl text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-bullseye"></i>
+                                    <span>Lihat Tujuan Pembelajaran</span>
+                                </button>
                                 <button onclick="switchTab('leaderboard')" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-white/20 font-medium rounded-xl text-sm transition flex items-center gap-2">
                                     <i class="fa-solid fa-users"></i>
                                     <span>Lihat Rekap Kelas</span>
@@ -380,6 +403,269 @@
 
                         <div class="grid sm:grid-cols-2 gap-3.5" id="checklist-container">
                             <!-- Diisi via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB BARU: TUJUAN PEMBELAJARAN (FASE E) ==================== -->
+                <section id="tab-tujuan" class="tab-section hidden space-y-6">
+                    <!-- Header Bagian -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-1.5">
+                                <i class="fa-solid fa-bullseye"></i>
+                                <span>Capaian & Tujuan Pembelajaran • Fase E</span>
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Tujuan Pembelajaran Narrative Text</h2>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Panduan kompetensi yang akan kamu kuasai pada mata pelajaran Bahasa Inggris Kelas X (Kurikulum Merdeka).
+                            </p>
+                        </div>
+                        <button onclick="switchTab('materi')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-2 self-start sm:self-auto shrink-0">
+                            <span>Mulai Modul Materi</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Kartu Capaian Pembelajaran (CP) Fase E -->
+                    <div class="bg-gradient-to-br from-indigo-50 via-white to-blue-50/70 rounded-3xl border border-indigo-200/80 p-6 shadow-xs space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                                <i class="fa-solid fa-graduation-cap text-lg"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">Kurikulum Merdeka • Bahasa Inggris Kelas X</span>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Capaian Pembelajaran (CP) Fase E</h3>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4 pt-1">
+                            <div class="bg-white/90 rounded-2xl p-4 border border-indigo-100 space-y-1.5">
+                                <div class="flex items-center gap-2 text-indigo-700 font-bold text-xs uppercase tracking-wider">
+                                    <i class="fa-solid fa-book-open-reader"></i>
+                                    <span>Elemen Membaca – Memirsa</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Peserta didik membaca dan merespons berbagai macam teks seperti <strong>narasi (narrative)</strong>. Mereka membaca untuk mempelajari sesuatu atau untuk mendapatkan informasi, mencari dan mengevaluasi detil spesifik dan inti dari berbagai macam jenis teks cetak maupun digital.
+                                </p>
+                            </div>
+
+                            <div class="bg-white/90 rounded-2xl p-4 border border-indigo-100 space-y-1.5">
+                                <div class="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
+                                    <i class="fa-solid fa-pen-nib"></i>
+                                    <span>Elemen Menulis – Mempresentasikan</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Peserta didik menyusun dan menyajikan teks <strong>narasi</strong> fiksi maupun non-fiksi dengan memperhatikan tujuan penulisan, struktur teks (<em>generic structure</em>), dan unsur kebahasaan (<em>language features</em>) secara tepat dan runtut.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 Kartu Tujuan Pembelajaran (TP) -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-lg font-bold text-slate-900">4 Tujuan Pembelajaran Utama (TP)</h3>
+                            <span class="text-xs text-slate-500">Setelah mempelajari modul ini, siswa mampu:</span>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- TP 1 -->
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:border-indigo-300 transition flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">TP 1 • Fungsi Sosial & Jenis Teks</span>
+                                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-masks-theater"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-display font-bold text-base text-slate-900">Mengidentifikasi Fungsi Sosial & Genre Cerita</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Mengidentifikasi fungsi sosial teks naratif (<em>to amuse or entertain the readers</em>) serta membedakan karakteristik jenis-jenis <strong>Narrative Text</strong> seperti <em>Folktale, Legend, Fable, Fairy Tale,</em> dan <em>Myth</em>.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span class="text-[11px] font-medium text-slate-400">Terintegrasi di: Modul Materi</span>
+                                    <button onclick="switchTab('materi')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                        <span>Buka Materi</span>
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- TP 2 -->
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:border-amber-300 transition flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 font-bold text-xs">TP 2 • Struktur Teks (Generic Structure)</span>
+                                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-puzzle-piece"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-display font-bold text-base text-slate-900">Menganalisis & Menyusun Alur Cerita</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Menganalisis bagian-bagian struktur teks naratif (<em>Orientation, Complication, Resolution, Re-orientation</em>) dan menyusun kembali paragraf cerita acak menjadi alur yang runtut.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span class="text-[11px] font-medium text-slate-400">Terintegrasi di: Susun Cerita</span>
+                                    <button onclick="switchTab('builder')" class="text-xs font-semibold text-amber-600 hover:text-amber-800 flex items-center gap-1">
+                                        <span>Latihan Susun</span>
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- TP 3 -->
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:border-sky-300 transition flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 font-bold text-xs">TP 3 • Unsur Kebahasaan</span>
+                                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-spell-check"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-display font-bold text-base text-slate-900">Menggunakan Language Features Teks Naratif</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Mengidentifikasi dan menggunakan unsur kebahasaan khas cerita lampau, meliputi <strong>Simple Past Tense (Verb 2)</strong>, <em>Time Connectives</em> (Once upon a time, Finally), <em>Action Verbs</em>, dan <em>Direct Speech</em>.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span class="text-[11px] font-medium text-slate-400">Terintegrasi di: Ruang Baca & Kuis</span>
+                                    <button onclick="switchTab('reader')" class="text-xs font-semibold text-sky-600 hover:text-sky-800 flex items-center gap-1">
+                                        <span>Bedah Teks</span>
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- TP 4 -->
+                            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs hover:border-emerald-300 transition flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">TP 4 • Pemahaman Makna & Nilai Moral</span>
+                                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                            <i class="fa-solid fa-heart-circle-check"></i>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-display font-bold text-base text-slate-900">Menemukan Informasi & Menyimpulkan Pesan Moral</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                        Menemukan informasi tersurat maupun tersirat dari cerita legenda Nusantara dan fabel dunia, serta menyimpulkan pesan moral (<em>moral value</em>) yang relevan dengan kehidupan sehari-hari.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                    <span class="text-[11px] font-medium text-slate-400">Terintegrasi di: Ruang Baca & Evaluasi</span>
+                                    <button onclick="switchTab('quiz')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 flex items-center gap-1">
+                                        <span>Uji Pemahaman</span>
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Indikator Ketercapaian & Pemetaan Aktivitas Aplikasi -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Pemetaan Indikator Ketercapaian & Alur Belajar</h3>
+                                <p class="text-xs text-slate-500">Ikuti urutan tahapan berikut di dalam aplikasi StoryQuest X untuk mencapai ketuntasan belajar</p>
+                            </div>
+                            <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                                Target KKTP: Skor ≥ 75
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3 px-4">Tahap</th>
+                                        <th class="py-3 px-4">Indikator Ketercapaian Tujuan Pembelajaran (IKTP)</th>
+                                        <th class="py-3 px-4">Fitur Aplikasi</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    <tr class="hover:bg-slate-50/70 transition">
+                                        <td class="py-3.5 px-4 font-bold text-indigo-600 whitespace-nowrap">Langkah 1</td>
+                                        <td class="py-3.5 px-4 text-slate-700">Menjelaskan definisi, fungsi sosial, 5 genre cerita, dan rumus <em>Simple Past Tense</em>.</td>
+                                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold text-xs">Modul Materi</span></td>
+                                        <td class="py-3.5 px-4 text-right">
+                                            <button onclick="switchTab('materi')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Buka</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 transition">
+                                        <td class="py-3.5 px-4 font-bold text-sky-600 whitespace-nowrap">Langkah 2</td>
+                                        <td class="py-3.5 px-4 text-slate-700">Menandai struktur paragraf, kata kerja V2, kosakata baru, dan pesan moral cerita.</td>
+                                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-xs">Ruang Baca Cerita</span></td>
+                                        <td class="py-3.5 px-4 text-right">
+                                            <button onclick="switchTab('reader')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition">Buka</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 transition">
+                                        <td class="py-3.5 px-4 font-bold text-amber-600 whitespace-nowrap">Langkah 3</td>
+                                        <td class="py-3.5 px-4 text-slate-700">Mengurutkan 4 paragraf acak fabel <em>The Rabbit and The Turtle</em> secara logis.</td>
+                                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-semibold text-xs">Susun Cerita</span></td>
+                                        <td class="py-3.5 px-4 text-right">
+                                            <button onclick="switchTab('builder')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">Buka</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70 transition">
+                                        <td class="py-3.5 px-4 font-bold text-emerald-600 whitespace-nowrap">Langkah 4</td>
+                                        <td class="py-3.5 px-4 text-slate-700">Menjawab 10 soal evaluasi pemahaman bacaan dan tata bahasa dengan skor minimal 75.</td>
+                                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold text-xs">Kuis Evaluasi</span></td>
+                                        <td class="py-3.5 px-4 text-right">
+                                            <button onclick="switchTab('quiz')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Buka</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Dimensi Profil Pelajar Pancasila -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                                <i class="fa-solid fa-sparkles"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Dimensi Profil Pelajar Pancasila</h3>
+                                <p class="text-xs text-slate-500">Nilai karakter yang dikembangkan selama pembelajaran Narrative Text</p>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700">
+                                    <i class="fa-solid fa-hand-holding-heart"></i>
+                                    <span>Beriman & Berakhlak Mulia</span>
+                                </span>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Meneladani nilai kejujuran, menepati janji, dan berbakti kepada orang tua dari pesan moral cerita rakyat Nusantara.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700">
+                                    <i class="fa-solid fa-brain"></i>
+                                    <span>Bernalar Kritis</span>
+                                </span>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Menganalisis hubungan sebab-akibat pada bagian <em>Complication</em> hingga <em>Resolution</em> serta membedah struktur kalimat lampau.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                                    <i class="fa-solid fa-user-check"></i>
+                                    <span>Mandiri</span>
+                                </span>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Mengelola kecepatan belajar mandiri melalui glosarium interaktif, latihan susun paragraf, dan evaluasi diri berbasis progres.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -530,6 +816,72 @@
                             <p id="mini-gram-feedback" class="text-xs mt-2.5 font-medium hidden"></p>
                         </div>
                     </div>
+
+                    <!-- Bagian D: Integrasi Nilai Keislaman (Ayat Al-Qur'an) & Korelasi Konsep Ilmiah -->
+                    <div class="bg-gradient-to-br from-teal-50 via-white to-emerald-50/70 rounded-3xl border border-teal-200/80 p-6 shadow-xs space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0">
+                                <i class="fa-solid fa-book-quran"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 block">Integrasi Sains & Nilai Religius</span>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Kisah (Qashash) dalam Al-Qur'an & Korelasi Ilmiah</h3>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <!-- Ayat 1: QS. Yusuf Ayat 111 -->
+                            <div class="bg-white/95 rounded-2xl p-4 sm:p-5 border border-teal-100 shadow-2xs space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-xs border border-teal-200/70">
+                                        QS. Yusuf [12]: 111
+                                    </span>
+                                    <span class="text-[11px] font-medium text-slate-400">Terjemahan Kemenag RI</span>
+                                </div>
+                                <blockquote class="text-xs sm:text-sm text-slate-700 italic leading-relaxed border-l-3 border-teal-500 pl-3 bg-slate-50/80 py-2 pr-2 rounded-r-xl">
+                                    "Sungguh, pada kisah mereka benar-benar terdapat pelajaran bagi orang-orang yang berakal sehat. (Al-Qur’an) bukanlah cerita yang dibuat-buat, melainkan merupakan pembenar (kitab-kitab) yang sebelumnya, memerinci segala sesuatu, sebagai petunjuk, dan rahmat bagi kaum yang beriman."
+                                </blockquote>
+                            </div>
+
+                            <!-- Ayat 2: QS. Al-A'raf Ayat 176 -->
+                            <div class="bg-white/95 rounded-2xl p-4 sm:p-5 border border-teal-100 shadow-2xs space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-xs border border-teal-200/70">
+                                        QS. Al-A'raf [7]: 176
+                                    </span>
+                                    <span class="text-[11px] font-medium text-slate-400">Terjemahan Kemenag RI</span>
+                                </div>
+                                <blockquote class="text-xs sm:text-sm text-slate-700 italic leading-relaxed border-l-3 border-teal-500 pl-3 bg-slate-50/80 py-2 pr-2 rounded-r-xl">
+                                    "...Maka, ceritakanlah kisah-kisah itu agar mereka berpikir."
+                                </blockquote>
+                                <p class="text-[11px] text-slate-500">
+                                    Ayat ini menegaskan bahwa narasi/kisah tidak sekadar hiburan, melainkan sarana melatih daya nalar kritis dan refleksi moral.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Korelasi Konsep Ilmiah -->
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200/80 space-y-3">
+                            <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wider">
+                                <i class="fa-solid fa-flask-vial text-emerald-600 text-sm"></i>
+                                <span>Korelasi Konsep Ilmiah (Psikologi Kognitif & Neurosains Naratif)</span>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                                    <p class="font-bold text-slate-900 mb-1">1. Neurosains & Memori Episodik</p>
+                                    <p class="text-xs text-slate-600">
+                                        Secara ilmiah, otak manusia memproses informasi dalam bentuk struktur naratif (awal–konflik–solusi) melalui aktivasi <em>hippocampus</em> dan <em>prefrontal cortex</em>. Hal ini membuat pesan moral dalam cerita jauh lebih mudah diingat dibandingkan hafalan aturan kaku (<em>Narrative Transportation Theory</em>).
+                                    </p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                                    <p class="font-bold text-slate-900 mb-1">2. Empati & Mirror Neurons</p>
+                                    <p class="text-xs text-slate-600">
+                                        Saat membaca konflik tokoh cerita, sistem <em>mirror neurons</em> di otak aktif mensimulasikan pengalaman emosional tokoh tersebut, sehingga melatih kecerdasan sosial, empati, dan kemampuan berpikir sebab-akibat (<em>critical thinking</em>).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ==================== TAB 3: RUANG BACA CERITA INTERAKTIF ==================== -->
@@ -572,6 +924,42 @@
                         </p>
                     </div>
 
+                    <!-- Audio Narasi Player (Listening & Pronunciation) -->
+                    <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                        <div class="flex items-center gap-3">
+                            <div id="audio-wave-icon" class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-headphones text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Audio Storytelling (Listening)</span>
+                                    <span id="audio-status-badge" class="hidden text-[10px] font-bold bg-emerald-400 text-slate-900 px-2 py-0.5 rounded-full animate-pulse">Sedang Memutar</span>
+                                </div>
+                                <p id="audio-now-playing" class="text-xs sm:text-sm font-semibold text-white">
+                                    Dengarkan narasi cerita berbahasa Inggris dengan pelafalan alami
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-audio-play" onclick="toggleStoryAudio()" class="px-4 py-2 bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                                <i id="icon-audio-play" class="fa-solid fa-play"></i>
+                                <span id="label-audio-play">Putar Cerita</span>
+                            </button>
+
+                            <button id="btn-audio-stop" onclick="stopStoryAudio()" disabled class="px-3 py-2 bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-xs rounded-xl transition flex items-center gap-1.5" title="Hentikan Audio">
+                                <i class="fa-solid fa-stop"></i>
+                                <span>Stop</span>
+                            </button>
+
+                            <select id="audio-rate-select" onchange="changeAudioRate(this.value)" class="px-2.5 py-2 bg-indigo-800/70 border border-white/20 text-white text-xs font-semibold rounded-xl focus:outline-none cursor-pointer" title="Kecepatan Baca">
+                                <option value="0.75">0.75x (Lambat)</option>
+                                <option value="0.95" selected>1.0x (Normal)</option>
+                                <option value="1.2">1.2x (Cepat)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Legenda Warna (Muncul saat highlight aktif) -->
                     <div id="reader-legend" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-wrap gap-3 text-xs">
                         <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-xs bg-blue-500 inline-block"></span> Orientation</span>
@@ -586,6 +974,11 @@
                     <article id="story-container" class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
                         <!-- Diisi via JS -->
                     </article>
+
+                    <!-- Integrasi Ayat Al-Qur'an & Korelasi Konsep Ilmiah Cerita -->
+                    <div id="story-integration-box" class="bg-gradient-to-br from-teal-50 via-white to-emerald-50/60 rounded-3xl border border-teal-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+                        <!-- Diisi secara dinamis sesuai cerita aktif via JS -->
+                    </div>
 
                     <!-- Pesan Moral & Tombol Tandai Selesai -->
                     <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -744,27 +1137,31 @@
             </div>
         </main>
 
-        <!-- BOTTOM NAVIGATION MOBILE -->
-        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-2 px-1 shadow-lg">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-indigo-600">
-                <i class="fa-solid fa-house text-base"></i>
-                <span class="text-[10px] font-semibold mt-1">Beranda</span>
+        <!-- BOTTOM NAVIGATION MOBILE (6 Item Responsif) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-6 items-center py-1.5 px-1 shadow-lg">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-indigo-600">
+                <i class="fa-solid fa-house text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Beranda</span>
             </button>
-            <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
-                <i class="fa-solid fa-layer-group text-base"></i>
-                <span class="text-[10px] font-semibold mt-1">Materi</span>
+            <button onclick="switchTab('tujuan')" data-tab="tujuan" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-bullseye text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Tujuan</span>
             </button>
-            <button onclick="switchTab('reader')" data-tab="reader" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
-                <i class="fa-solid fa-book-open text-base"></i>
-                <span class="text-[10px] font-semibold mt-1">Cerita</span>
+            <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-layer-group text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Materi</span>
             </button>
-            <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
-                <i class="fa-solid fa-puzzle-piece text-base"></i>
-                <span class="text-[10px] font-semibold mt-1">Susun</span>
+            <button onclick="switchTab('reader')" data-tab="reader" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-book-open text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Cerita</span>
             </button>
-            <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
-                <i class="fa-solid fa-clipboard-check text-base"></i>
-                <span class="text-[10px] font-semibold mt-1">Kuis</span>
+            <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-puzzle-piece text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Susun</span>
+            </button>
+            <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-clipboard-check text-sm"></i>
+                <span class="text-[10px] font-semibold mt-1 truncate max-w-full">Kuis</span>
             </button>
         </nav>
     </div>
@@ -775,7 +1172,7 @@
         // ║  GANTI LINK DI BAWAH INI dengan URL Web App Google Apps      ║
         // ║  Script Anda (berakhiran /exec).                             ║
         // ╚══════════════════════════════════════════════════════════════╝
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbwkV8nXw06sF1vYfy_fi-zD0p-hV0yuqa7d9N7c1KmH7lDCLYKAqJm3CuadA-qcbjXM/exec";
+        const GAS_URL = "URL_GAS_ANDA_DISINI";
 
         // Interval penyegaran Rekap Kelas (milidetik) saat siswa sudah login
         const LEADERBOARD_REFRESH_MS = 15000;
@@ -842,7 +1239,7 @@
         // ---------- Data Soal -> sheet "Data Soal" ----------
         // Dibangun dari data soal yang sudah ada di aplikasi (Kuis & Susun Cerita)
         function buildSoalRows() {
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
             const structureNames = ['Orientation', 'Complication', 'Resolution', 'Re-orientation'];
             const rows = [];
 
@@ -1031,6 +1428,8 @@
 
         // Ekspos fungsi ke window agar bisa dipanggil dari HTML onclick
         window.logoutStudent = function() {
+            // Hentikan suara (Text-to-Speech) bila sedang berjalan
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
             studentProfile = null;
             stopLeaderboardPolling();
             document.getElementById('app-shell').classList.add('hidden');
@@ -1179,6 +1578,16 @@
                 title: "The Legend of Toba Lake",
                 origin: "Legend • North Sumatra, Indonesia",
                 moral: "Kita harus selalu menepati janji yang telah diucapkan dan mampu mengendalikan amarah.",
+                quranRef: {
+                    surah: "QS. Al-Isra' [17]: 34",
+                    translation: "\"...Dan penuhilah janji, sesungguhnya janji itu pasti dimintai pertanggungjawabannya.\"",
+                    surah2: "QS. Ali 'Imran [3]: 134",
+                    translation2: "\"(Yaitu) orang-orang yang berinfak, baik di waktu lapang maupun sempit, dan orang-orang yang menahan amarahnya dan memaafkan (kesalahan) orang lain. Allah mencintai orang-orang yang berbuat kebaikan.\""
+                },
+                scienceCorrelation: {
+                    title: "Korelasi Geologi (Supervolcano Toba) & Psikologi Emosi",
+                    desc: "Secara geologis (Ilmu Kebumian), Danau Toba merupakan kaldera raksasa yang terbentuk akibat letusan dahsyat gunung api purba (<em>Toba Supervolcano</em>) sekitar 74.000 tahun lalu yang kemudian terisi air hujan membentuk danau vulkanik-tektonik dengan Pulau Samosir sebagai kubah kebangkitan (<em>resurgent dome</em>). Dari sisi psikologi, amarah impulsif memicu lonjakan hormon adrenalin dan kortisol yang menurunkan kendali rasional otak sehingga seseorang mudah melanggar komitmen."
+                },
                 paragraphs: [
                     {
                         structure: "orientation",
@@ -1206,6 +1615,16 @@
                 title: "The Lion and The Mouse",
                 origin: "Fable • Aesop's Fables",
                 moral: "Kebaikan sekecil apa pun tidak akan pernah sia-sia; siapa pun bisa saling menolong tanpa memandang ukuran.",
+                quranRef: {
+                    surah: "QS. Ar-Rahman [55]: 60",
+                    translation: "\"Tidak ada balasan untuk kebaikan selain kebaikan (pula).\"",
+                    surah2: "QS. Al-Hujurat [49]: 11",
+                    translation2: "\"Wahai orang-orang yang beriman, janganlah suatu kaum mengolok-olok kaum yang lain (karena) boleh jadi mereka (yang diolok-olokkan itu) lebih baik daripada mereka (yang mengolok-olok)...\""
+                },
+                scienceCorrelation: {
+                    title: "Korelasi Biologi Ekosistem & Perilaku Altruisme Resiprokal",
+                    desc: "Dalam ilmu Biologi dan Ekologi perilaku hewan, fenomena tolong-menolong lintas spesies atau individu dikenal sebagai <em>Reciprocal Altruism</em> (altruisme timbal balik), di mana tindakan menolong meningkatkan peluang kelangsungan hidup bersama dalam ekosistem. Selain itu, setiap organisme—sekecil tikus maupun sebesar singa—memiliki relung ekologi (<em>ecological niche</em>) yang unik dan saling melengkapi."
+                },
                 paragraphs: [
                     {
                         structure: "orientation",
@@ -1233,6 +1652,16 @@
                 title: "Malin Kundang",
                 origin: "Folktale • West Sumatra, Indonesia",
                 moral: "Jangan pernah durhaka atau melupakan jasa orang tua yang telah membesarkan kita dengan penuh kasih sayang.",
+                quranRef: {
+                    surah: "QS. Al-Isra' [17]: 23",
+                    translation: "\"Tuhanmu telah memerintahkan agar kamu jangan menyembah selain Dia dan hendaklah berbuat baik kepada ibu bapak. Jika salah seorang di antara keduanya atau kedua-duanya sampai berusia lanjut dalam pemeliharaanmu, maka sekali-kali janganlah engkau mengatakan kepada keduanya perkataan 'ah' dan janganlah engkau membentak keduanya, serta ucapkanlah kepada keduanya perkataan yang baik.\"",
+                    surah2: "QS. Luqman [31]: 14",
+                    translation2: "\"Kami mewasiatkan kepada manusia (agar berbuat baik) kepada kedua orang tuanya. Ibunya telah mengandungnya dalam keadaan lemah yang bertambah-tambah dan menyapihnya dalam dua tahun. Bersyukurlah kepada-Ku dan kepada kedua orang tuamu. Hanya kepada-Ku tempat kembali.\""
+                },
+                scienceCorrelation: {
+                    title: "Korelasi Geologi Abrasi Pantai & Psikologi Perkembangan (Attachment)",
+                    desc: "Secara geologis, formasi batuan unik menyerupai sosok bersujud di Pantai Air Manis (Padang) merupakan hasil proses pelapukan fisika-kimia dan abrasi gelombang laut (<em>coastal erosion</em>) pada batuan sedimen pesisir selama ribuan tahun. Dalam psikologi perkembangan (<em>Attachment Theory</em>), ikatan kasih sayang ibu-anak membentuk fondasi kesehatan mental, empati, dan rasa syukur seseorang sepanjang hayat."
+                },
                 paragraphs: [
                     {
                         structure: "orientation",
@@ -1267,119 +1696,129 @@
         ];
         let builderState = [...BUILDER_ITEMS_INITIAL];
 
-        // --- 4. DATA KUIS 10 SOAL ---
+        // --- 4. DATA KUIS 10 SOAL (5 PILIHAN GANDA A - E) ---
         const QUIZ_QUESTIONS = [
             {
-                q: "What is the main social function (purpose) of a Narrative Text?",
+                q: "What is the main social function (communicative purpose) of a Narrative Text?",
                 options: [
-                    "To describe how to make something step by step",
+                    "To describe how to make or operate something step by step",
                     "To amuse or entertain the readers with an imaginative story",
-                    "To persuade readers to buy a certain product",
-                    "To report factual news about current events"
+                    "To persuade readers to agree with a controversial argument",
+                    "To report factual and up-to-date news about current events",
+                    "To explain the scientific process of natural phenomena"
                 ],
                 answer: 1,
-                explanation: "Tujuan utama (social function) Narrative Text adalah menghibur pembaca (to amuse/entertain the readers) melalui cerita."
+                explanation: "Tujuan utama (social function) Narrative Text adalah menghibur pembaca (to amuse or entertain the readers) melalui kisah imajinatif atau cerita masa lalu."
             },
             {
-                q: "Which part of Generic Structure introduces the characters, time, and setting of the story?",
+                q: "Which part of Generic Structure introduces the main characters, time, and setting of the story?",
                 options: [
                     "Complication",
                     "Resolution",
                     "Orientation",
-                    "Re-orientation"
+                    "Re-orientation",
+                    "Evaluation"
                 ],
                 answer: 2,
-                explanation: "Orientation adalah paragraf pembuka yang memperkenalkan tokoh (who), waktu (when), dan tempat (where)."
+                explanation: "Orientation adalah paragraf pembuka yang memperkenalkan siapa tokohnya (who), kapan kejadiannya (when), dan di mana tempatnya (where)."
             },
             {
-                passage: "\"One day, Toba became furious because Samosir ate his lunch. He shouted angrily and broke his promise to his wife.\"",
-                q: "The paragraph above belongs to which part of the story structure?",
+                passage: "\"One day, Toba became furious because Samosir ate his lunch on the way to the field. He shouted angrily, 'You are the son of a fish!' and broke his sacred promise.\"",
+                q: "Based on the Generic Structure of Narrative Text, the excerpt from 'The Legend of Toba Lake' above belongs to...",
                 options: [
                     "Orientation",
                     "Complication",
                     "Resolution",
-                    "Abstract"
+                    "Re-orientation",
+                    "Identification"
                 ],
                 answer: 1,
-                explanation: "Paragraf ini menunjukkan munculnya masalah/konflik utama (Toba marah dan melanggar janji), sehingga termasuk Complication."
+                explanation: "Kutipan tersebut menggambarkan munculnya konflik/masalah utama ketika Toba marah besar dan melanggar janjinya, sehingga termasuk bagian Complication."
             },
             {
-                q: "Which tense is predominantly used in Narrative Text?",
+                q: "Which grammatical tense is predominantly used in Narrative Text?",
                 options: [
                     "Simple Present Tense",
                     "Simple Future Tense",
                     "Simple Past Tense",
-                    "Present Continuous Tense"
+                    "Present Continuous Tense",
+                    "Present Perfect Continuous Tense"
                 ],
                 answer: 2,
-                explanation: "Karena menceritakan peristiwa yang sudah terjadi di masa lampau, Narrative Text menggunakan Simple Past Tense (Verb 2)."
+                explanation: "Karena menceritakan rangkaian peristiwa yang terjadi di masa lampau, Narrative Text dominan menggunakan Simple Past Tense (Verb 2)."
             },
             {
-                q: "Complete the sentence with the correct Past Tense verb: 'Malin Kundang _____ away to seek a better life.'",
+                q: "Choose the correct Simple Past Tense (Verb 2) to complete the sentence: 'Years later, Malin Kundang _____ back to his hometown as a wealthy merchant.'",
                 options: [
                     "sail",
                     "sails",
                     "sailed",
-                    "sailing"
+                    "sailing",
+                    "has sailed"
                 ],
                 answer: 2,
-                explanation: "Bentuk lampau (Verb 2) dari kata kerja beraturan 'sail' adalah 'sailed'."
+                explanation: "Narrative Text menggunakan Simple Past Tense (Verb 2). Bentuk lampau dari kata kerja beraturan 'sail' adalah 'sailed'."
             },
             {
-                q: "A narrative story where animals speak and act like humans to teach a moral lesson is called...",
+                q: "A narrative story in which animals speak and behave like human beings to teach a moral lesson is called...",
                 options: [
                     "Fable",
                     "Biography",
                     "News Item",
-                    "Procedure"
+                    "Procedure Text",
+                    "Analytical Exposition"
                 ],
                 answer: 0,
-                explanation: "Fable (Fabel) adalah cerita fiksi dengan tokoh hewan yang berperilaku seperti manusia, contohnya The Lion and The Mouse."
+                explanation: "Fable (Fabel) adalah cerita fiksi dengan tokoh hewan yang berperilaku seperti manusia untuk menyampaikan pesan moral, seperti 'The Lion and The Mouse'."
             },
             {
-                q: "Which of the following words is a 'Time Connective' commonly found in Narrative Text?",
+                q: "Which of the following phrases is a 'Time Connective' commonly used to open a Narrative Text?",
                 options: [
-                    "Therefore",
+                    "On the other hand",
                     "Once upon a time",
-                    "However",
-                    "In addition"
+                    "In conclusion",
+                    "Furthermore",
+                    "Nevertheless"
                 ],
                 answer: 1,
-                explanation: "'Once upon a time' (Pada zaman dahulu kala) adalah penanda waktu (time connective) khas pembuka cerita naratif."
+                explanation: "'Once upon a time' (Pada zaman dahulu kala) merupakan penanda waktu (time connective) khas yang sering dipakai di awal cerita naratif."
             },
             {
-                passage: "\"Finally, the little mouse gnawed the ropes and freed the lion. From that day on, they became best friends.\"",
-                q: "What is the function of the paragraph above?",
+                passage: "\"Finally, the little mouse gnawed the thick ropes with his sharp teeth until the net broke apart, setting the lion free. From that day on, they became best friends.\"",
+                q: "The story 'The Lion and The Mouse' is categorized as a Fable, and the paragraph above functions as the...",
                 options: [
-                    "Orientation",
-                    "Complication",
-                    "Resolution & Re-orientation",
-                    "Identification"
+                    "Orientation and Complication",
+                    "Complication and Climax",
+                    "Resolution and Re-orientation",
+                    "Abstract and Orientation",
+                    "General Classification and Description"
                 ],
                 answer: 2,
-                explanation: "Masalah singa yang terperangkap berhasil diselesaikan oleh tikus (Resolution) dan ditutup dengan hubungan persahabatan mereka (Re-orientation)."
+                explanation: "Masalah singa yang terperangkap berhasil diselesaikan oleh tikus (Resolution) dan ditutup dengan kesimpulan persahabatan mereka (Re-orientation)."
             },
             {
-                q: "Change the verb in brackets into Simple Past Tense: 'The golden fish (turn) into a beautiful woman.'",
+                q: "Change the verb in brackets into the correct Simple Past Tense form: 'Suddenly, the big golden fish (turn) into a beautiful woman.'",
                 options: [
                     "turn",
                     "turns",
                     "turned",
-                    "turning"
+                    "turning",
+                    "is turning"
                 ],
                 answer: 2,
-                explanation: "Verb 2 dari 'turn' adalah 'turned'."
+                explanation: "Kata kerja beraturan 'turn' diubah ke bentuk lampau (Verb 2) menjadi 'turned'."
             },
             {
-                q: "What moral value can we learn from the story of 'Malin Kundang'?",
+                q: "What is the most important moral value we can learn from the Indonesian folktale 'Malin Kundang'?",
                 options: [
-                    "We should travel around the world to get rich",
-                    "We must always respect and never forget our parents",
-                    "We should never sail on a big ship",
-                    "Money is more important than family"
+                    "We should travel far across the ocean to become rich merchants",
+                    "We must always respect, love, and never forget our parents",
+                    "We should never wear ragged clothes in front of noble people",
+                    "Wealth and social status are more important than family",
+                    "We must avoid sailing when the weather looks cloudy"
                 ],
                 answer: 1,
-                explanation: "Pesan moral utama Malin Kundang adalah kita harus selalu menghormati dan tidak boleh melupakan jasa orang tua."
+                explanation: "Pesan moral utama dari legenda Malin Kundang adalah kita wajib menghormati, menyayangi, dan tidak boleh durhaka kepada orang tua."
             }
         ];
 
@@ -1388,6 +1827,13 @@
         let showStructureHL = false;
         let showLanguageHL = false;
 
+        // --- STATE AUDIO (WEB SPEECH API) ---
+        let isAudioPlaying = false;
+        let isAudioPaused = false;
+        let activeAudioParaIdx = -1;
+        let audioSpeechRate = 0.95;
+        let audioSessionToken = 0;
+
         let quizIndex = 0;
         let quizScoreCount = 0;
         let quizAnswered = false;
@@ -1395,6 +1841,9 @@
 
         // --- FUNGSI NAVIGASI TAB ---
         function switchTab(tabId) {
+            if (tabId !== 'reader' && (isAudioPlaying || isAudioPaused)) {
+                stopStoryAudio();
+            }
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById(`tab-${tabId}`);
             if (target) target.classList.remove('hidden');
@@ -1567,6 +2016,7 @@
 
         // --- LOGIKA STORY READER ---
         function loadStory(idx) {
+            stopStoryAudio();
             currentStoryIdx = idx;
             document.querySelectorAll('.story-select-btn').forEach((btn, i) => {
                 if (i === idx) {
@@ -1586,19 +2036,82 @@
             container.className = `bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5 ${showLanguageHL ? 'show-lf' : ''}`;
 
             container.innerHTML = `
-                <div class="border-b border-slate-100 pb-4">
-                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">${story.origin}</span>
-                    <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-1">${story.title}</h3>
+                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">${story.origin}</span>
+                        <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-1">${story.title}</h3>
+                    </div>
+                    <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-low text-indigo-500"></i>
+                        <span>Klik ikon speaker pada paragraf untuk mendengar per bagian</span>
+                    </span>
                 </div>
                 <div class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
-                    ${story.paragraphs.map(p => `
-                        <div class="transition-all duration-300 ${showStructureHL ? 'hl-' + p.structure : ''}">
-                            ${showStructureHL ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/80 text-slate-800 mb-1.5 shadow-2xs">${p.label}</span>` : ''}
+                    ${story.paragraphs.map((p, idx) => `
+                        <div id="story-para-${idx}" class="transition-all duration-300 ${showStructureHL ? 'hl-' + p.structure : ''} ${activeAudioParaIdx === idx ? 'audio-active-para' : ''}">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                ${showStructureHL
+                                    ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/80 text-slate-800 shadow-2xs">${p.label}</span>`
+                                    : `<span class="text-[11px] font-semibold text-slate-400">Paragraf ${idx + 1}</span>`
+                                }
+                                <button onclick="playSingleParagraph(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${activeAudioParaIdx === idx ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700'} transition flex items-center gap-1" title="Dengarkan paragraf ini">
+                                    <i class="fa-solid ${activeAudioParaIdx === idx ? 'fa-volume-high animate-pulse' : 'fa-volume-high'}"></i>
+                                    <span>Dengar</span>
+                                </button>
+                            </div>
                             <p>${p.html}</p>
                         </div>
                     `).join('')}
                 </div>
             `;
+
+            // Render Integrasi Ayat Al-Qur'an & Korelasi Ilmiah per Cerita
+            const integrationBox = document.getElementById('story-integration-box');
+            if (integrationBox && story.quranRef && story.scienceCorrelation) {
+                integrationBox.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-book-quran text-sm"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 block">Refleksi Nilai Al-Qur'an & Sains</span>
+                            <h4 class="font-display text-base font-bold text-slate-900">Integrasi Ayat Al-Qur'an & Korelasi Konsep Ilmiah</h4>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-3.5">
+                        <div class="bg-white/95 rounded-2xl p-4 border border-teal-100 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 font-bold text-xs border border-teal-200/70">${story.quranRef.surah}</span>
+                                <span class="text-[10px] text-slate-400">Terjemahan Kemenag RI</span>
+                            </div>
+                            <p class="text-xs text-slate-700 italic leading-relaxed border-l-2 border-teal-500 pl-3">
+                                ${story.quranRef.translation}
+                            </p>
+                        </div>
+
+                        <div class="bg-white/95 rounded-2xl p-4 border border-teal-100 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 font-bold text-xs border border-teal-200/70">${story.quranRef.surah2}</span>
+                                <span class="text-[10px] text-slate-400">Terjemahan Kemenag RI</span>
+                            </div>
+                            <p class="text-xs text-slate-700 italic leading-relaxed border-l-2 border-teal-500 pl-3">
+                                ${story.quranRef.translation2}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 space-y-1.5">
+                        <div class="flex items-center gap-2 text-emerald-800 font-bold text-xs">
+                            <i class="fa-solid fa-microscope text-emerald-600"></i>
+                            <span>${story.scienceCorrelation.title}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            ${story.scienceCorrelation.desc}
+                        </p>
+                    </div>
+                `;
+            }
         }
 
         function toggleStructureHighlight() {
@@ -1646,6 +2159,192 @@
             const modal = document.getElementById('vocab-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function speakCurrentVocab() {
+            const word = document.getElementById('vocab-word-title').textContent;
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser kamu belum mendukung fitur suara.", "warning");
+                return;
+            }
+            if (isAudioPlaying || isAudioPaused) {
+                stopStoryAudio();
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word);
+            utter.lang = 'en-US';
+            utter.rate = 0.85;
+            const enVoice = getPreferredEnglishVoice();
+            if (enVoice) utter.voice = enVoice;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // --- FUNGSI AUDIO STORYTELLING (TEXT-TO-SPEECH) ---
+        function getPreferredEnglishVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            return (
+                voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))) ||
+                voices.find(v => v.lang.startsWith('en-US')) ||
+                voices.find(v => v.lang.startsWith('en')) ||
+                null
+            );
+        }
+
+        function stripHtmlToPlainText(htmlStr) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = htmlStr;
+            return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function updateAudioControlsUI() {
+            const playIcon = document.getElementById('icon-audio-play');
+            const playLabel = document.getElementById('label-audio-play');
+            const stopBtn = document.getElementById('btn-audio-stop');
+            const statusBadge = document.getElementById('audio-status-badge');
+            const nowPlayingEl = document.getElementById('audio-now-playing');
+            const waveIcon = document.getElementById('audio-wave-icon');
+
+            if (!playIcon || !playLabel) return;
+
+            if (isAudioPlaying && !isAudioPaused) {
+                playIcon.className = 'fa-solid fa-pause';
+                playLabel.textContent = 'Jeda';
+                stopBtn.disabled = false;
+                statusBadge.classList.remove('hidden');
+                statusBadge.textContent = 'Sedang Memutar';
+                waveIcon.innerHTML = '<i class="fa-solid fa-volume-high text-lg animate-bounce"></i>';
+                if (activeAudioParaIdx >= 0) {
+                    const pLabel = STORIES[currentStoryIdx].paragraphs[activeAudioParaIdx]?.label || `Paragraf ${activeAudioParaIdx + 1}`;
+                    nowPlayingEl.textContent = `Membacakan Paragraf ${activeAudioParaIdx + 1} (${pLabel})...`;
+                }
+            } else if (isAudioPaused) {
+                playIcon.className = 'fa-solid fa-play';
+                playLabel.textContent = 'Lanjutkan';
+                stopBtn.disabled = false;
+                statusBadge.classList.remove('hidden');
+                statusBadge.textContent = 'Dijeda';
+                waveIcon.innerHTML = '<i class="fa-solid fa-pause text-lg"></i>';
+                nowPlayingEl.textContent = 'Audio dijeda. Klik Lanjutkan untuk meneruskan cerita.';
+            } else {
+                playIcon.className = 'fa-solid fa-play';
+                playLabel.textContent = 'Putar Cerita';
+                stopBtn.disabled = true;
+                statusBadge.classList.add('hidden');
+                waveIcon.innerHTML = '<i class="fa-solid fa-headphones text-lg"></i>';
+                nowPlayingEl.textContent = 'Dengarkan narasi cerita berbahasa Inggris dengan pelafalan alami';
+            }
+        }
+
+        function highlightActiveAudioParagraph(idx) {
+            activeAudioParaIdx = idx;
+            const story = STORIES[currentStoryIdx];
+            story.paragraphs.forEach((_, i) => {
+                const el = document.getElementById(`story-para-${i}`);
+                if (!el) return;
+                if (i === idx) {
+                    el.classList.add('audio-active-para');
+                } else {
+                    el.classList.remove('audio-active-para');
+                }
+            });
+            updateAudioControlsUI();
+        }
+
+        function speakParagraphSequence(startIdx, singleOnly = false) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser kamu belum mendukung fitur Text-to-Speech.", "warning");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            audioSessionToken++;
+            const currentToken = audioSessionToken;
+            const story = STORIES[currentStoryIdx];
+
+            isAudioPlaying = true;
+            isAudioPaused = false;
+
+            const speakNext = (idx) => {
+                if (currentToken !== audioSessionToken) return;
+                if (idx >= story.paragraphs.length) {
+                    stopStoryAudio(true);
+                    return;
+                }
+
+                highlightActiveAudioParagraph(idx);
+                const plainText = stripHtmlToPlainText(story.paragraphs[idx].html);
+                const utterance = new SpeechSynthesisUtterance(plainText);
+                utterance.lang = 'en-US';
+                utterance.rate = audioSpeechRate;
+                utterance.pitch = 1.0;
+
+                const preferredVoice = getPreferredEnglishVoice();
+                if (preferredVoice) utterance.voice = preferredVoice;
+
+                utterance.onend = () => {
+                    if (currentToken !== audioSessionToken) return;
+                    if (singleOnly) {
+                        stopStoryAudio(true);
+                    } else {
+                        speakNext(idx + 1);
+                    }
+                };
+
+                utterance.onerror = (e) => {
+                    if (e.error !== 'interrupted' && e.error !== 'canceled') {
+                        console.warn('SpeechSynthesis error:', e);
+                        stopStoryAudio();
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            };
+
+            speakNext(startIdx);
+        }
+
+        function toggleStoryAudio() {
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser kamu belum mendukung fitur audio cerita.", "warning");
+                return;
+            }
+
+            if (isAudioPlaying && !isAudioPaused) {
+                window.speechSynthesis.pause();
+                isAudioPaused = true;
+                updateAudioControlsUI();
+            } else if (isAudioPaused) {
+                window.speechSynthesis.resume();
+                isAudioPaused = false;
+                updateAudioControlsUI();
+            } else {
+                speakParagraphSequence(0, false);
+            }
+        }
+
+        function playSingleParagraph(idx) {
+            speakParagraphSequence(idx, true);
+        }
+
+        function stopStoryAudio(finishedNaturally = false) {
+            audioSessionToken++;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isAudioPlaying = false;
+            isAudioPaused = false;
+            highlightActiveAudioParagraph(-1);
+            if (finishedNaturally) {
+                showToast("Narasi audio cerita selesai diputar!", "success");
+            }
+        }
+
+        function changeAudioRate(newRate) {
+            audioSpeechRate = parseFloat(newRate) || 0.95;
+            if (isAudioPlaying && !isAudioPaused && activeAudioParaIdx >= 0) {
+                speakParagraphSequence(activeAudioParaIdx, false);
+            }
         }
 
         function hideVocabModal() {
@@ -1766,7 +2465,7 @@
             nextBtn.disabled = true;
             document.getElementById('btn-next-label').textContent = quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Lihat Nilai Akhir' : 'Soal Berikutnya';
 
-            const letters = ['A', 'B', 'C', 'D'];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
             document.getElementById('quiz-options').innerHTML = qObj.options.map((opt, i) => `
                 <button onclick="selectQuizOption(${i})" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3.5 text-sm">
                     <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
@@ -1784,7 +2483,7 @@
             if (isCorrect) quizScoreCount++;
 
             // Catat jawaban siswa untuk dikirim ke sheet "Hasil"
-            const optLetters = ['A', 'B', 'C', 'D'];
+            const optLetters = ['A', 'B', 'C', 'D', 'E'];
             quizAnswers[quizIndex] = isCorrect
                 ? `${optLetters[selectedIdx]} ✓`
                 : `${optLetters[selectedIdx]} ✗ (kunci: ${optLetters[qObj.answer]})`;
@@ -1824,7 +2523,7 @@
         }
 
         function finishQuiz() {
-            const finalScore = quizScoreCount * 10;
+            const finalScore = Math.round((quizScoreCount / QUIZ_QUESTIONS.length) * 100);
             document.getElementById('quiz-card').classList.add('hidden');
             document.getElementById('quiz-result-card').classList.remove('hidden');
 
@@ -1894,10 +2593,20 @@
 
         // Inisialisasi konten awal saat DOM siap
         window.addEventListener('DOMContentLoaded', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
             initMateriModule();
             renderStory();
             renderBuilder();
             renderQuizQuestion();
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
         });
     </script>
 </body>
