@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryQuest X — Belajar Narrative Text Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        /* Highlight styles untuk Story Reader */
+        .hl-orientation {
+            background-color: #dbeafe !important;
+            border-left: 4px solid #2563eb !important;
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+        }
+        .hl-complication {
+            background-color: #ffedd5 !important;
+            border-left: 4px solid #ea580c !important;
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+        }
+        .hl-resolution {
+            background-color: #dcfce7 !important;
+            border-left: 4px solid #16a34a !important;
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+        }
+        .hl-reorientation {
+            background-color: #f3e8ff !important;
+            border-left: 4px solid #9333ea !important;
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+        }
+
+        /* Language features highlights */
+        .show-lf .lf-past {
+            background-color: #fef08a;
+            color: #854d0e;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-weight: 600;
+            border-bottom: 2px solid #eab308;
+        }
+        .show-lf .lf-time {
+            background-color: #bae6fd;
+            color: #075985;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-weight: 600;
+            border-bottom: 2px solid #0284c7;
+        }
+
+        /* Glossary clickable words */
+        .vocab-word {
+            border-bottom: 2px dashed #6366f1;
+            cursor: pointer;
+            font-weight: 500;
+            color: #3730a3;
+            transition: all 0.15s ease;
+        }
+        .vocab-word:hover {
+            background-color: #e0e7ff;
+            border-radius: 4px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Toast / Notification Banner (Pengganti alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Glossary Floating Modal/Popover -->
+    <div id="vocab-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="closeVocabModal(event)">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-sm w-full p-5 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Glosarium Kata</span>
+                <button onclick="hideVocabModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <h4 id="vocab-word-title" class="font-display text-xl font-bold text-slate-900 mb-1">Word</h4>
+            <p id="vocab-word-type" class="text-xs text-slate-500 italic mb-3">Verb (Kata Kerja)</p>
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                <p class="text-xs text-slate-500 mb-1">Arti Bahasa Indonesia:</p>
+                <p id="vocab-word-meaning" class="text-base font-semibold text-slate-800">Arti kata</p>
+            </div>
+            <button onclick="hideVocabModal()" class="mt-4 w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 1. HALAMAN LOGIN / MASUK SISWA ==================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-slate-100">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-indigo-900/5 border border-slate-100 p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 mb-4">
+                    <i class="fa-solid fa-book-open-reader text-2xl"></i>
+                </div>
+                <h1 class="font-display text-2xl font-extrabold text-slate-900">StoryQuest <span class="text-indigo-600">X</span></h1>
+                <p class="text-sm text-slate-500 mt-1">Media Belajar Interaktif Narrative Text • Kelas X SMA</p>
+            </div>
+
+            <!-- Form Masuk Siswa -->
+            <form id="student-login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="input-name" required placeholder="Contoh: Raka Pratama" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                        <select id="input-class" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                            <option value="X-1">Kelas X-1</option>
+                            <option value="X-2">Kelas X-2</option>
+                            <option value="X-3">Kelas X-3</option>
+                            <option value="X-4">Kelas X-4</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">No. Absen</label>
+                        <input type="number" id="input-absen" min="1" max="40" required placeholder="1 - 25" 
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50/70 rounded-xl p-3.5 border border-indigo-100 flex items-start gap-3">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-600 mt-0.5"></i>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Progres bacaan, hasil susun cerita, dan nilai kuis otomatis tersimpan ke <strong>Rekap Kelas (25 Siswa)</strong>.
+                    </p>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                    <span>Mulai Belajar Sekarang</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-400">Bahasa Inggris Fase E • Kurikulum Merdeka</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. APLIKASI UTAMA (DASHBOARD & MODUL) ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+        
+        <!-- SIDEBAR DESKTOP -->
+        <aside class="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+            <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
+                    <i class="fa-solid fa-book-open-reader text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-lg text-slate-900 leading-tight">StoryQuest <span class="text-indigo-600">X</span></h2>
+                    <span class="text-[11px] font-medium text-slate-400">Narrative Text Module</span>
+                </div>
+            </div>
+
+            <!-- Profil Singkat Sidebar -->
+            <div class="p-4 mx-4 mt-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm shrink-0">
+                        S
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-name" class="text-sm font-bold text-slate-800 truncate">Nama Siswa</p>
+                        <p id="sidebar-class" class="text-xs text-slate-500">Kelas X-1 • Absen 01</p>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-500 font-medium">Progres Belajar</span>
+                        <span id="sidebar-progress-text" class="font-bold text-indigo-600">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="sidebar-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Desktop -->
+            <nav class="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>Beranda & Progres</span>
+                </button>
+                <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                    <span>Modul Materi</span>
+                </button>
+                <button onclick="switchTab('reader')" data-tab="reader" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-book-open w-5 text-center"></i>
+                    <span>Ruang Baca Cerita</span>
+                </button>
+                <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-puzzle-piece w-5 text-center"></i>
+                    <span>Susun Cerita</span>
+                </button>
+                <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-clipboard-check w-5 text-center"></i>
+                    <span>Kuis Evaluasi (10 Soal)</span>
+                </button>
+                <div class="pt-3 mt-3 border-t border-slate-100">
+                    <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-trophy w-5 text-center text-amber-500"></i>
+                            <span>Rekap Kelas (25 Siswa)</span>
+                        </div>
+                        <span id="sidebar-student-count" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <button onclick="logoutStudent()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Ganti Akun Siswa</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- TOP HEADER MOBILE -->
+        <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-book-open-reader text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base text-slate-900 leading-none">StoryQuest X</h1>
+                    <span id="mobile-header-user" class="text-[11px] text-slate-500">Siswa • X-1</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="switchTab('leaderboard')" class="px-2.5 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    <span>Rekap</span>
+                </button>
+                <button onclick="logoutStudent()" title="Keluar" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 md:pl-64 lg:pl-72 pb-24 md:pb-10">
+            <div class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+
+                <!-- ==================== TAB 1: DASHBOARD BERANDA ==================== -->
+                <section id="tab-dashboard" class="tab-section space-y-6">
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-indigo-600/15 relative overflow-hidden">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-block px-3 py-1 bg-white/15 backdrop-blur-xs rounded-full text-xs font-semibold mb-3">
+                                👋 Selamat Datang di Kelas Bahasa Inggris
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mb-2">
+                                Halo, <span id="dash-name">Siswa</span>!
+                            </h2>
+                            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-5">
+                                Mari kuasai <strong>Narrative Text</strong> dengan cara yang seru: pahami struktur cerita legenda, bedah tata bahasa lampau, dan raih nilai tertinggi di kelas!
+                            </p>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="switchTab('materi')" class="px-5 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-semibold rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>Lanjutkan Belajar</span>
+                                </button>
+                                <button onclick="switchTab('leaderboard')" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-white/20 font-medium rounded-xl text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-users"></i>
+                                    <span>Lihat Rekap Kelas</span>
+                                </button>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-feather-pointed text-white/10 text-9xl absolute -right-4 -bottom-6 rotate-12 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Statistik Kartu Siswa -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-chart-pie text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Progres Modul</p>
+                            <p id="dash-progress" class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">0%</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-star text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Skor Kuis Tertinggi</p>
+                            <p id="dash-quiz-score" class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">-</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-puzzle-piece text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Susun Cerita</p>
+                            <p id="dash-builder-status" class="font-display text-lg font-bold text-slate-900 mt-1">Belum Selesai</p>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-medal text-lg"></i>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Lencana Saat Ini</p>
+                            <p id="dash-badge" class="font-display text-sm font-bold text-purple-700 mt-1.5">Story Novice</p>
+                        </div>
+                    </div>
+
+                    <!-- Checklist Peta Belajar -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Peta Aktivitas Belajar</h3>
+                                <p class="text-xs text-slate-500">Selesaikan semua aktivitas di bawah ini untuk mencapai progres 100%</p>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-3.5" id="checklist-container">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 2: MODUL MATERI INTERAKTIF ==================== -->
+                <section id="tab-materi" class="tab-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Modul 1 • Konsep Dasar</span>
+                            <h2 class="font-display text-2xl font-extrabold text-slate-900">Memahami Narrative Text</h2>
+                        </div>
+                        <button onclick="markModuleCompleted()" id="btn-complete-materi" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-2 self-start sm:self-auto">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Tandai Materi Sudah Dibaca</span>
+                        </button>
+                    </div>
+
+                    <!-- Bagian A: Pengertian & Fungsi Sosial -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">1</div>
+                            <h3 class="font-display text-lg font-bold text-slate-900">Pengertian & Fungsi Sosial (Social Function)</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>Narrative Text</strong> adalah jenis teks imajinatif (khayalan) atau kisah masa lalu yang menceritakan rangkaian peristiwa secara kronologis (berurutan).
+                        </p>
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex items-start gap-3.5">
+                            <i class="fa-solid fa-bullseye text-indigo-600 text-xl mt-0.5"></i>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Social Function (Tujuan Teks)</p>
+                                <p class="text-sm font-semibold text-slate-800 mt-0.5">"To amuse or to entertain the readers with a story."</p>
+                                <p class="text-xs text-slate-600 mt-1">(Untuk menghibur pembaca melalui sebuah cerita serta menyampaikan pesan moral).</p>
+                            </div>
+                        </div>
+
+                        <!-- Jenis-Jenis Narrative Text (Kartu Interaktif) -->
+                        <div class="pt-2">
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Klik kartu di bawah untuk melihat jenis-jenis Narrative Text:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5" id="genre-cards">
+                                <!-- Diisi via JS -->
+                            </div>
+                            <div id="genre-detail-box" class="mt-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-sm text-slate-700">
+                                <span class="font-bold text-indigo-700">Folktale (Cerita Rakyat):</span> Cerita yang berkembang secara turun-temurun di masyarakat, seperti <em>Malin Kundang</em> atau <em>Timun Mas</em>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian B: Generic Structure (Alur Cerita Interaktif) -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">2</div>
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Struktur Teks (Generic Structure)</h3>
+                                <p class="text-xs text-slate-500">Klik setiap tahapan alur cerita untuk membedah bagiannya</p>
+                            </div>
+                        </div>
+
+                        <!-- Stepper Buttons -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="structure-tabs">
+                            <button onclick="selectStructure(0)" class="struct-btn active p-3.5 rounded-2xl border-2 border-blue-500 bg-blue-50 text-left transition">
+                                <span class="text-[11px] font-bold uppercase text-blue-600 block">Tahap 1</span>
+                                <span class="font-display font-bold text-sm text-slate-900">Orientation</span>
+                            </button>
+                            <button onclick="selectStructure(1)" class="struct-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+                                <span class="text-[11px] font-bold uppercase text-orange-600 block">Tahap 2</span>
+                                <span class="font-display font-bold text-sm text-slate-900">Complication</span>
+                            </button>
+                            <button onclick="selectStructure(2)" class="struct-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+                                <span class="text-[11px] font-bold uppercase text-emerald-600 block">Tahap 3</span>
+                                <span class="font-display font-bold text-sm text-slate-900">Resolution</span>
+                            </button>
+                            <button onclick="selectStructure(3)" class="struct-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition">
+                                <span class="text-[11px] font-bold uppercase text-purple-600 block">Tahap 4 (Opsional)</span>
+                                <span class="font-display font-bold text-sm text-slate-900">Re-orientation</span>
+                            </button>
+                        </div>
+
+                        <!-- Detail Konten Struktur -->
+                        <div id="structure-content-box" class="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 transition-all">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bagian C: Unsur Kebahasaan (Language Features) + Mini Check -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">3</div>
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-slate-900">Unsur Kebahasaan (Language Features)</h3>
+                                <p class="text-xs text-slate-500">Ciri khas tata bahasa dalam Narrative Text</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900">1. Simple Past Tense (Verb 2)</span>
+                                    <span class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Wajib</span>
+                                </div>
+                                <p class="text-xs text-slate-600">Karena menceritakan kejadian di masa lampau, kata kerja yang digunakan adalah bentuk kedua (V2).</p>
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-100 text-xs">
+                                    <span class="text-slate-400">Contoh:</span> <em>live → <strong>lived</strong>, go → <strong>went</strong>, catch → <strong>caught</strong></em>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-slate-900">2. Time Connectives & Conjunctions</span>
+                                    <span class="text-[11px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-md">Penghubung</span>
+                                </div>
+                                <p class="text-xs text-slate-600">Kata penghubung waktu untuk mengurutkan kejadian dari awal hingga akhir cerita.</p>
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-100 text-xs">
+                                    <span class="text-slate-400">Contoh:</span> <em><strong>Once upon a time</strong>, One day, Then, Suddenly, <strong>Finally</strong></em>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                                <span class="font-bold text-sm text-slate-900 block">3. Action Verbs (Kata Kerja Aksi)</span>
+                                <p class="text-xs text-slate-600">Kata kerja yang menunjukkan tindakan fisik tokoh dalam cerita.</p>
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-100 text-xs">
+                                    <span class="text-slate-400">Contoh:</span> <em>walked, ran, climbed, shouted, swam</em>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                                <span class="font-bold text-sm text-slate-900 block">4. Direct Speech (Kalimat Langsung)</span>
+                                <p class="text-xs text-slate-600">Percakapan langsung antar tokoh menggunakan tanda petik ("...") agar cerita terasa hidup.</p>
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-100 text-xs">
+                                    <span class="text-slate-400">Contoh:</span> <em>The fish said, <strong>"Please let me go!"</strong></em>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cek Pemahaman Mini -->
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 sm:p-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">⚡ Cek Pemahaman Mini</p>
+                            <p class="text-sm font-semibold text-slate-800 mb-3">
+                                Manakah kalimat yang tepat menggunakan <em>Simple Past Tense</em> untuk pembuka cerita?
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-2.5">
+                                <button onclick="checkMiniGrammar(false, this)" class="mini-gram-btn text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium transition">
+                                    A. Once upon a time, there <strong>is</strong> a poor farmer.
+                                </button>
+                                <button onclick="checkMiniGrammar(true, this)" class="mini-gram-btn text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium transition">
+                                    B. Once upon a time, there <strong>lived</strong> a poor farmer.
+                                </button>
+                            </div>
+                            <p id="mini-gram-feedback" class="text-xs mt-2.5 font-medium hidden"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: RUANG BACA CERITA INTERAKTIF ==================== -->
+                <section id="tab-reader" class="tab-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interactive Story Reader</span>
+                            <h2 class="font-display text-2xl font-extrabold text-slate-900">Ruang Baca & Analisis Teks</h2>
+                        </div>
+                        <!-- Pilihan Cerita -->
+                        <div class="flex flex-wrap gap-2" id="story-selector">
+                            <button onclick="loadStory(0)" class="story-select-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition">
+                                1. The Legend of Toba Lake
+                            </button>
+                            <button onclick="loadStory(1)" class="story-select-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                                2. The Lion and The Mouse
+                            </button>
+                            <button onclick="loadStory(2)" class="story-select-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+                                3. Malin Kundang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Control Toolbar Highlight -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button id="toggle-structure-btn" onclick="toggleStructureHighlight()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                                <span>Highlight Struktur: <strong id="status-hl-struct">OFF</strong></span>
+                            </button>
+
+                            <button id="toggle-lf-btn" onclick="toggleLanguageHighlight()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-highlighter text-amber-500"></i>
+                                <span>Past Tense & Time: <strong id="status-hl-lf">OFF</strong></span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-hand-pointer text-indigo-500"></i>
+                            <span>Klik kata bergaris putus-putus untuk arti kata</span>
+                        </p>
+                    </div>
+
+                    <!-- Legenda Warna (Muncul saat highlight aktif) -->
+                    <div id="reader-legend" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-wrap gap-3 text-xs">
+                        <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-xs bg-blue-500 inline-block"></span> Orientation</span>
+                        <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-xs bg-orange-500 inline-block"></span> Complication</span>
+                        <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Resolution</span>
+                        <span class="flex items-center gap-1.5 font-medium"><span class="w-3 h-3 rounded-xs bg-purple-500 inline-block"></span> Re-orientation</span>
+                        <span class="flex items-center gap-1.5 font-medium"><span class="px-1.5 bg-yellow-200 border-b-2 border-yellow-500 rounded-xs">V2</span> Past Tense</span>
+                        <span class="flex items-center gap-1.5 font-medium"><span class="px-1.5 bg-sky-200 border-b-2 border-sky-500 rounded-xs">Time</span> Time Connective</span>
+                    </div>
+
+                    <!-- Kontainer Baca Cerita -->
+                    <article id="story-container" class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
+                        <!-- Diisi via JS -->
+                    </article>
+
+                    <!-- Pesan Moral & Tombol Tandai Selesai -->
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Moral Value (Pesan Moral)</p>
+                            <p id="story-moral" class="text-sm font-medium text-slate-800 mt-1">Pesan moral cerita akan tampil di sini.</p>
+                        </div>
+                        <button onclick="markStoryRead()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition shrink-0">
+                            <i class="fa-solid fa-book-bookmark mr-1.5"></i>Selesai Membaca Cerita
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 4: LATIHAN MENYUSUN CERITA (STORY BUILDER) ==================== -->
+                <section id="tab-builder" class="tab-section hidden space-y-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Story Scramble Challenge</span>
+                        <h2 class="font-display text-2xl font-extrabold text-slate-900">Susun Struktur Cerita</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Paragraf cerita <strong>"The Rabbit and The Turtle"</strong> di bawah ini masih teracak! Gunakan tombol panah <strong>Naik / Turun</strong> untuk menyusunnya menjadi urutan <em>Orientation → Complication → Resolution → Re-orientation</em> yang benar.
+                        </p>
+                    </div>
+
+                    <div id="builder-list" class="space-y-3">
+                        <!-- Diisi via JS -->
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="resetBuilder()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i>Acak Ulang
+                        </button>
+                        <button onclick="checkBuilderOrder()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Periksa Urutan Cerita</span>
+                        </button>
+                    </div>
+
+                    <div id="builder-result-box" class="hidden p-5 rounded-2xl border"></div>
+                </section>
+
+                <!-- ==================== TAB 5: KUIS EVALUASI (10 SOAL) ==================== -->
+                <section id="tab-quiz" class="tab-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Evaluasi Pemahaman</span>
+                            <h2 class="font-display text-2xl font-extrabold text-slate-900">Kuis Narrative Text (10 Soal)</h2>
+                        </div>
+                        <span id="quiz-progress-badge" class="self-start sm:self-auto px-3 py-1.5 bg-indigo-50 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-100">
+                            Soal 1 dari 10
+                        </span>
+                    </div>
+
+                    <!-- Area Soal Aktif -->
+                    <div id="quiz-card" class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">
+                        <!-- Progress bar kuis -->
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="quiz-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 10%"></div>
+                        </div>
+
+                        <div id="quiz-passage" class="hidden p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-sm text-slate-700 italic leading-relaxed"></div>
+
+                        <h3 id="quiz-question-text" class="font-display text-lg font-bold text-slate-900 leading-snug">
+                            Memuat pertanyaan...
+                        </h3>
+
+                        <div id="quiz-options" class="space-y-2.5">
+                            <!-- Opsi jawaban diisi via JS -->
+                        </div>
+
+                        <!-- Umpan Balik Instan -->
+                        <div id="quiz-feedback" class="hidden p-4 rounded-2xl border text-sm"></div>
+
+                        <div class="flex justify-end pt-2">
+                            <button id="btn-next-question" onclick="nextQuestion()" disabled class="px-6 py-3 bg-indigo-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2">
+                                <span id="btn-next-label">Soal Berikutnya</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Hasil Akhir Kuis / Sertifikat Mini -->
+                    <div id="quiz-result-card" class="hidden bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md text-center space-y-5">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Kartu Hasil Belajar</span>
+                            <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-1" id="cert-student-name">Nama Siswa</h3>
+                            <p class="text-xs text-slate-500" id="cert-student-class">Kelas X-1 • Narrative Text Mastery</p>
+                        </div>
+
+                        <div class="max-w-xs mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+                            <p class="text-xs text-slate-500">Nilai Akhir Kuis</p>
+                            <p id="cert-score" class="font-display text-4xl font-extrabold text-indigo-600 my-1">100</p>
+                            <p id="cert-predicate" class="text-xs font-bold text-emerald-600">Sangat Memuaskan!</p>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="restartQuiz()" class="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl transition">
+                                <i class="fa-solid fa-rotate-right mr-1.5"></i>Ulangi Kuis
+                            </button>
+                            <button onclick="switchTab('leaderboard')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+                                <i class="fa-solid fa-trophy mr-1.5"></i>Lihat Peringkat Kelas
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 6: REKAP KELAS (25 SISWA) ==================== -->
+                <section id="tab-leaderboard" class="tab-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Real-time Class Monitor</span>
+                            <h2 class="font-display text-2xl font-extrabold text-slate-900">Rekap Belajar & Peringkat Kelas</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Memantau progres belajar & skor evaluasi hingga 25 siswa secara langsung</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white px-4 py-2.5 rounded-2xl border border-slate-200/80 shadow-xs self-start sm:self-auto">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-xs font-semibold text-slate-700">Terdaftar: <strong id="total-registered-students" class="text-indigo-600">0</strong> / 25 Siswa</span>
+                        </div>
+                    </div>
+
+                    <!-- Filter Kelas -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterLeaderboard('ALL')" class="lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">Semua Kelas</button>
+                        <button onclick="filterLeaderboard('X-1')" class="lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">X-1</button>
+                        <button onclick="filterLeaderboard('X-2')" class="lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">X-2</button>
+                        <button onclick="filterLeaderboard('X-3')" class="lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">X-3</button>
+                        <button onclick="filterLeaderboard('X-4')" class="lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">X-4</button>
+                    </div>
+
+                    <!-- Tabel Rekap Siswa -->
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Peringkat</th>
+                                        <th class="py-3.5 px-4">Nama Siswa</th>
+                                        <th class="py-3.5 px-4">Kelas</th>
+                                        <th class="py-3.5 px-4">Progres</th>
+                                        <th class="py-3.5 px-4">Susun Cerita</th>
+                                        <th class="py-3.5 px-4 text-right">Skor Kuis</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">Memuat data siswa dari cloud...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- BOTTOM NAVIGATION MOBILE -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex justify-around items-center py-2 px-1 shadow-lg">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-indigo-600">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-semibold mt-1">Beranda</span>
+            </button>
+            <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-layer-group text-base"></i>
+                <span class="text-[10px] font-semibold mt-1">Materi</span>
+            </button>
+            <button onclick="switchTab('reader')" data-tab="reader" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span class="text-[10px] font-semibold mt-1">Cerita</span>
+            </button>
+            <button onclick="switchTab('builder')" data-tab="builder" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-puzzle-piece text-base"></i>
+                <span class="text-[10px] font-semibold mt-1">Susun</span>
+            </button>
+            <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn-mob flex flex-col items-center p-1.5 rounded-xl text-slate-400">
+                <i class="fa-solid fa-clipboard-check text-base"></i>
+                <span class="text-[10px] font-semibold mt-1">Kuis</span>
+            </button>
+        </nav>
+    </div>
+
+        <!-- ==================== KONEKSI GOOGLE SHEETS (GOOGLE APPS SCRIPT) ==================== -->
+    <script>
+        // ╔══════════════════════════════════════════════════════════════╗
+        // ║  GANTI LINK DI BAWAH INI dengan URL Web App Google Apps      ║
+        // ║  Script Anda (berakhiran /exec).                             ║
+        // ╚══════════════════════════════════════════════════════════════╝
+        const GAS_URL = "URL_GAS_ANDA_DISINI";
+
+        // Interval penyegaran Rekap Kelas (milidetik) saat siswa sudah login
+        const LEADERBOARD_REFRESH_MS = 15000;
+
+        let studentProfile = null;
+        let allStudentsList = [];
+        let currentLbFilter = 'ALL';
+        let leaderboardTimer = null;
+        let cloudWarned = false;
+
+        // GAS dianggap siap bila URL sudah diganti dengan URL Web App yang valid
+        function gasReady() {
+            return typeof GAS_URL === 'string' && /^https:\/\/script\.google\.com\/.+/.test(GAS_URL);
+        }
+
+        // ---------- Helper HTTP ----------
+        async function gasGet(params) {
+            const res = await fetch(GAS_URL + '?' + new URLSearchParams(params).toString());
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Server error');
+            return json;
+        }
+
+        // Content-Type text/plain agar browser tidak mengirim preflight (CORS) ke GAS
+        async function gasPost(payload, retries = 2) {
+            let lastErr;
+            for (let i = 0; i <= retries; i++) {
+                try {
+                    const res = await fetch(GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const json = await res.json();
+                    if (!json.ok) throw new Error(json.error || 'Server error');
+                    return json;
+                } catch (err) {
+                    lastErr = err;
+                    await new Promise(r => setTimeout(r, 700 * (i + 1)));
+                }
+            }
+            throw lastErr;
+        }
+
+        function makeStudentId(cls, absen, name) {
+            return `${cls}_${absen}_${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+        }
+
+        function normalizeProfile(d) {
+            return {
+                name: d.name,
+                studentClass: d.studentClass,
+                absen: Number(d.absen),
+                materiDone: !!d.materiDone,
+                storiesRead: Array.isArray(d.storiesRead) ? d.storiesRead : [],
+                builderDone: !!d.builderDone,
+                quizScore: (d.quizScore === null || d.quizScore === undefined || d.quizScore === '') ? null : Number(d.quizScore),
+                quizAttempts: Number(d.quizAttempts) || 0
+            };
+        }
+
+        // ---------- Data Soal -> sheet "Data Soal" ----------
+        // Dibangun dari data soal yang sudah ada di aplikasi (Kuis & Susun Cerita)
+        function buildSoalRows() {
+            const letters = ['A', 'B', 'C', 'D'];
+            const structureNames = ['Orientation', 'Complication', 'Resolution', 'Re-orientation'];
+            const rows = [];
+
+            // Menu BERLATIH = Kuis Evaluasi (pilihan ganda)
+            QUIZ_QUESTIONS.forEach((q, i) => {
+                rows.push({
+                    id: 'KUIS-' + String(i + 1).padStart(2, '0'),
+                    menu: 'Berlatih (Kuis Evaluasi)',
+                    no: i + 1,
+                    passage: q.passage || '',
+                    question: q.q,
+                    options: q.options,
+                    answer: `${letters[q.answer]}. ${q.options[q.answer]}`,
+                    explanation: q.explanation || ''
+                });
+            });
+
+            // Menu BERMAIN = Susun Cerita (urutkan paragraf)
+            [...BUILDER_ITEMS_INITIAL]
+                .sort((a, b) => a.correctOrder - b.correctOrder)
+                .forEach(item => {
+                    rows.push({
+                        id: 'SUSUN-' + String(item.correctOrder).padStart(2, '0'),
+                        menu: 'Bermain (Susun Cerita)',
+                        no: item.correctOrder,
+                        passage: item.text,
+                        question: `Susun paragraf cerita "The Rabbit and The Turtle" — ${item.tag}`,
+                        options: [],
+                        answer: `Posisi ke-${item.correctOrder}`,
+                        explanation: `Tahap struktur: ${structureNames[item.correctOrder - 1]}`
+                    });
+                });
+            return rows;
+        }
+
+        async function syncSoalToSheet() {
+            if (!gasReady()) return;
+            try {
+                await gasPost({ action: 'syncSoal', rows: buildSoalRows() }, 1);
+            } catch (err) {
+                console.warn('Sinkron Data Soal gagal:', err);
+            }
+        }
+
+        // ---------- Simpan progres siswa -> sheet "Progres" ----------
+        async function saveStudentProgress() {
+            if (!studentProfile) return;
+            updateDashboardUI();
+
+            if (!gasReady()) {
+                // Mode offline: rekap hanya menampilkan siswa yang sedang aktif
+                allStudentsList = [{ ...studentProfile }];
+                renderLeaderboard();
+                return;
+            }
+            try {
+                await gasPost({ action: 'saveProgress', profile: studentProfile });
+                refreshLeaderboard();
+            } catch (err) {
+                console.error('Gagal menyimpan progres ke Google Sheets:', err);
+                if (!cloudWarned) {
+                    cloudWarned = true;
+                    showToast('Progres belum tersimpan ke Google Sheets. Periksa koneksi internet.', 'warning');
+                }
+            }
+        }
+
+        // ---------- Simpan hasil pengerjaan -> sheet "Hasil" ----------
+        // data: { activity, benar, salah, skor, details: [string, ...] }
+        window.submitHasil = async function (data) {
+            if (!studentProfile) return;
+            if (!gasReady()) return;
+            try {
+                await gasPost({
+                    action: 'saveHasil',
+                    name: studentProfile.name,
+                    studentClass: studentProfile.studentClass,
+                    absen: studentProfile.absen,
+                    activity: data.activity,
+                    benar: data.benar,
+                    salah: data.salah,
+                    skor: data.skor,
+                    details: data.details
+                });
+                showToast('Hasil pengerjaan tersimpan ke Google Sheets ✓', 'success');
+            } catch (err) {
+                console.error('Gagal menyimpan hasil:', err);
+                showToast('Hasil belum terkirim ke Google Sheets. Coba lagi nanti.', 'warning');
+            }
+        };
+
+        // ---------- Rekap Kelas (leaderboard) ----------
+        async function refreshLeaderboard() {
+            if (!gasReady()) return;
+            try {
+                const res = await gasGet({ action: 'leaderboard' });
+                allStudentsList = Array.isArray(res.data) ? res.data.map(normalizeProfile) : [];
+                renderLeaderboard();
+            } catch (err) {
+                console.error('Gagal memuat rekap kelas:', err);
+                const tbody = document.getElementById('leaderboard-tbody');
+                if (tbody && allStudentsList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500 text-xs">Gagal memuat data dari Google Sheets. Periksa koneksi atau GAS_URL.</td></tr>`;
+                }
+            }
+        }
+        window.refreshLeaderboard = refreshLeaderboard;
+
+        function startLeaderboardPolling() {
+            stopLeaderboardPolling();
+            refreshLeaderboard();
+            leaderboardTimer = setInterval(() => {
+                if (!document.hidden) refreshLeaderboard();
+            }, LEADERBOARD_REFRESH_MS);
+        }
+        function stopLeaderboardPolling() {
+            if (leaderboardTimer) clearInterval(leaderboardTimer);
+            leaderboardTimer = null;
+        }
+
+        // ---------- Form Login Siswa ----------
+        document.getElementById('student-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('input-name').value.trim();
+            const studentClass = document.getElementById('input-class').value;
+            const absen = parseInt(document.getElementById('input-absen').value, 10);
+
+            if (!name || isNaN(absen)) {
+                showToast("Mohon lengkapi nama dan nomor absen!", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-login-submit');
+            const resetBtn = () => {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Mulai Belajar Sekarang</span><i class="fa-solid fa-arrow-right"></i>`;
+            };
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memuat Profil...</span>`;
+
+            const safeId = makeStudentId(studentClass, absen, name);
+
+            // Cek apakah siswa sudah pernah login sebelumnya (sheet "Progres")
+            let existingData = null;
+            if (gasReady()) {
+                try {
+                    const res = await gasGet({ action: 'getProfile', id: safeId });
+                    if (res.data) existingData = normalizeProfile(res.data);
+                } catch (err) {
+                    // Batalkan login agar progres lama tidak tertimpa data kosong
+                    console.error('Gagal mengambil profil:', err);
+                    showToast('Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.', 'error');
+                    resetBtn();
+                    return;
+                }
+            } else {
+                showToast('GAS_URL belum diisi — berjalan dalam mode offline (data tidak tersimpan).', 'warning');
+            }
+
+            studentProfile = existingData || {
+                name: name,
+                studentClass: studentClass,
+                absen: absen,
+                materiDone: false,
+                storiesRead: [],
+                builderDone: false,
+                quizScore: null,
+                quizAttempts: 0
+            };
+
+            await saveStudentProgress();
+
+            // Pindah ke App Shell
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            resetBtn();
+
+            showToast(`Selamat datang, ${studentProfile.name}!`, "success");
+            updateDashboardUI();
+            switchTab('dashboard');
+
+            // Latar belakang: sinkron Data Soal & mulai pantau Rekap Kelas
+            syncSoalToSheet();
+            startLeaderboardPolling();
+        });
+
+        // Ekspos fungsi ke window agar bisa dipanggil dari HTML onclick
+        window.logoutStudent = function() {
+            studentProfile = null;
+            stopLeaderboardPolling();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast("Silakan masuk dengan akun siswa lain.", "info");
+        };
+
+        window.saveStudentProgress = saveStudentProgress;
+        window.getStudentProfile = () => studentProfile;
+        window.setStudentProfile = (updated) => {
+            studentProfile = updated;
+            saveStudentProgress();
+        };
+
+        window.filterLeaderboard = function(cls) {
+            currentLbFilter = cls;
+            document.querySelectorAll('.lb-filter-btn').forEach(btn => {
+                if (btn.textContent.includes(cls) || (cls === 'ALL' && btn.textContent.includes('Semua'))) {
+                    btn.className = "lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white";
+                } else {
+                    btn.className = "lb-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+                }
+            });
+            renderLeaderboard();
+        };
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-tbody');
+            const totalEl = document.getElementById('total-registered-students');
+            const sidebarCount = document.getElementById('sidebar-student-count');
+
+            if (totalEl) totalEl.textContent = allStudentsList.length;
+            if (sidebarCount) sidebarCount.textContent = allStudentsList.length;
+
+            // Filter & sort di memory (RULE 2)
+            let filtered = currentLbFilter === 'ALL' 
+                ? [...allStudentsList] 
+                : allStudentsList.filter(s => s.studentClass === currentLbFilter);
+
+            filtered.sort((a, b) => {
+                const scoreA = a.quizScore ?? -1;
+                const scoreB = b.quizScore ?? -1;
+                if (scoreB !== scoreA) return scoreB - scoreA;
+                return calculateProgress(b) - calculateProgress(a);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
+                            Belum ada siswa yang tercatat di kategori ini.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const prog = calculateProgress(s);
+                const isMe = studentProfile && s.name === studentProfile.name && s.absen === studentProfile.absen && s.studentClass === studentProfile.studentClass;
+                
+                let rankBadge = `<span class="font-bold text-slate-500">#${idx + 1}</span>`;
+                if (idx === 0) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-bold text-xs">🥇</span>`;
+                if (idx === 1) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs">🥈</span>`;
+                if (idx === 2) rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-700 font-bold text-xs">🥉</span>`;
+
+                return `
+                    <tr class="${isMe ? 'bg-indigo-50/70' : 'hover:bg-slate-50/80'} transition">
+                        <td class="py-3.5 px-4">${rankBadge}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-900 flex items-center gap-2">
+                                <span>${escapeHTML(s.name)}</span>
+                                ${isMe ? '<span class="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-full">Kamu</span>' : ''}
+                            </div>
+                            <span class="text-[11px] text-slate-400">Absen ${s.absen}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-medium">${escapeHTML(s.studentClass)}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-indigo-600 rounded-full" style="width: ${prog}%"></div>
+                                </div>
+                                <span class="text-xs font-semibold text-slate-600">${prog}%</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${s.builderDone 
+                                ? '<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Selesai</span>' 
+                                : '<span class="text-xs text-slate-400">Belum</span>'}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-display font-bold ${s.quizScore !== null ? 'text-indigo-600' : 'text-slate-400'}">
+                            ${s.quizScore !== null ? s.quizScore : '-'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+    </script>
+
+    <!-- ==================== SCRIPT KONTEN EDUKASI & INTERAKSI ==================== -->
+    <script>
+        // --- 1. DATA MATERI & JENIS NARRATIVE TEXT ---
+        const GENRES = [
+            { id: 'folktale', title: 'Folktale', indo: 'Cerita Rakyat', icon: 'fa-people-group', desc: '<strong>Folktale (Cerita Rakyat):</strong> Cerita yang berkembang secara turun-temurun di masyarakat, seperti <em>Malin Kundang</em> atau <em>Timun Mas</em>.' },
+            { id: 'legend', title: 'Legend', indo: 'Legenda', icon: 'fa-mountain-sun', desc: '<strong>Legend (Legenda):</strong> Cerita rakyat yang dipercaya masyarakat berkaitan dengan asal-usul suatu tempat, seperti <em>The Legend of Toba Lake</em>.' },
+            { id: 'fable', title: 'Fable', indo: 'Fabel', icon: 'fa-paw', desc: '<strong>Fable (Fabel):</strong> Cerita dengan tokoh hewan yang berperilaku seperti manusia untuk menyampaikan pesan moral, seperti <em>The Lion and The Mouse</em>.' },
+            { id: 'fairytale', title: 'Fairy Tale', indo: 'Dongeng', icon: 'fa-wand-magic-sparkles', desc: '<strong>Fairy Tale (Dongeng):</strong> Cerita fantasi penuh keajaiban, peri, atau kerajaan, seperti <em>Cinderella</em> atau <em>Snow White</em>.' },
+            { id: 'myth', title: 'Myth', indo: 'Mitos', icon: 'fa-bolt', desc: '<strong>Myth (Mitos):</strong> Cerita kuno yang berkaitan dengan dewa-dewi atau kepercayaan alam semesta pada zaman dahulu.' }
+        ];
+
+        const STRUCTURES = [
+            {
+                name: 'Orientation (Pengenalan)',
+                color: 'blue',
+                desc: 'Bagian pembuka cerita yang memperkenalkan <strong>siapa tokohnya (who)</strong>, <strong>kapan kejadiannya (when)</strong>, dan <strong>di mana tempatnya (where)</strong>.',
+                example: '"Once upon a time, in North Sumatra, there lived a poor young farmer named Toba."'
+            },
+            {
+                name: 'Complication (Konflik / Masalah)',
+                color: 'orange',
+                desc: 'Bagian inti di mana masalah mulai muncul, berkembang, hingga mencapai puncak konflik (klimaks) yang dialami tokoh utama.',
+                example: '"One day, Toba became very angry because his son ate his lunch. He shouted, \'You are the son of a fish!\'"'
+            },
+            {
+                name: 'Resolution (Penyelesaian)',
+                color: 'emerald',
+                desc: 'Bagian ketika masalah atau konflik mulai terselesaikan, baik berakhir bahagia (<em>happy ending</em>) maupun sedih (<em>sad ending</em>).',
+                example: '"Suddenly, heavy rain fell for days and flooded the entire valley, turning it into a huge lake called Lake Toba."'
+            },
+            {
+                name: 'Re-orientation / Coda (Pesan Moral)',
+                color: 'purple',
+                desc: 'Bagian penutup (bersifat opsional) yang berisi kesimpulan akhir atau pesan moral yang dapat dipetik pembaca.',
+                example: '"From that day on, people remembered to always keep their promises and control their anger."'
+            }
+        ];
+
+        // --- 2. DATA CERITA INTERAKTIF (STORY READER) ---
+        const STORIES = [
+            {
+                title: "The Legend of Toba Lake",
+                origin: "Legend • North Sumatra, Indonesia",
+                moral: "Kita harus selalu menepati janji yang telah diucapkan dan mampu mengendalikan amarah.",
+                paragraphs: [
+                    {
+                        structure: "orientation",
+                        label: "Orientation",
+                        html: `<span class="lf-time">Once upon a time</span>, in a quiet <span class="vocab-word" onclick="showVocab('valley', 'Noun (Kata Benda)', 'Lembah')">valley</span> in North Sumatra, there <span class="lf-past">lived</span> a poor young farmer named Toba. He <span class="lf-past">worked</span> hard every day in his field and <span class="lf-past">fished</span> in the river.`
+                    },
+                    {
+                        structure: "complication",
+                        label: "Complication",
+                        html: `<span class="lf-time">One day</span>, Toba <span class="lf-past">caught</span> a big golden fish. Surprisingly, the fish <span class="lf-past">turned</span> into a beautiful woman. She <span class="lf-past">agreed</span> to marry him with one condition: he must never tell anyone that she was once a fish. They <span class="lf-past">had</span> a son named Samosir. <span class="lf-time">Years later</span>, Samosir ate Toba's lunch on the way to the field. Toba <span class="lf-past">became</span> furious and <span class="lf-past">shouted</span>, "You <span class="vocab-word" onclick="showVocab('stubborn', 'Adjective (Kata Sifat)', 'Keras kepala')">stubborn</span> boy! You are the son of a fish!"`
+                    },
+                    {
+                        structure: "resolution",
+                        label: "Resolution",
+                        html: `Samosir <span class="lf-past">ran</span> home crying and <span class="lf-past">told</span> his mother. She was deeply <span class="vocab-word" onclick="showVocab('heartbroken', 'Adjective (Kata Sifat)', 'Patah hati / sangat sedih')">heartbroken</span> because Toba <span class="lf-past">broke</span> his promise. <span class="lf-time">Suddenly</span>, the sky turned dark and heavy rain <span class="lf-past">poured</span> down non-stop. Water <span class="lf-past">flooded</span> the whole village and <span class="lf-past">formed</span> a vast lake.`
+                    },
+                    {
+                        structure: "reorientation",
+                        label: "Re-orientation",
+                        html: `<span class="lf-time">Finally</span>, the lake was named Lake Toba, and the small island in the middle was named Samosir Island. The story reminds us to keep our promises.`
+                    }
+                ]
+            },
+            {
+                title: "The Lion and The Mouse",
+                origin: "Fable • Aesop's Fables",
+                moral: "Kebaikan sekecil apa pun tidak akan pernah sia-sia; siapa pun bisa saling menolong tanpa memandang ukuran.",
+                paragraphs: [
+                    {
+                        structure: "orientation",
+                        label: "Orientation",
+                        html: `<span class="lf-time">Once upon a time</span>, a mighty lion was sleeping peacefully in the middle of a dense <span class="vocab-word" onclick="showVocab('jungle', 'Noun (Kata Benda)', 'Hutan rimba')">jungle</span>. A little mouse accidentally <span class="lf-past">ran</span> across the lion's nose and <span class="lf-past">woke</span> him up.`
+                    },
+                    {
+                        structure: "complication",
+                        label: "Complication",
+                        html: `The angry lion <span class="lf-past">caught</span> the tiny mouse with his huge <span class="vocab-word" onclick="showVocab('paw', 'Noun (Kata Benda)', 'Cakar / telapak kaki hewan')">paw</span> and was about to eat him. The mouse <span class="lf-past">begged</span>, "Please spare my life! Someday I may be able to help you." The lion <span class="lf-past">laughed</span> at the idea, yet he <span class="lf-past">let</span> the mouse go. <span class="lf-time">A few days later</span>, the lion <span class="lf-past">fell</span> into a hunter's rope net and could not escape.`
+                    },
+                    {
+                        structure: "resolution",
+                        label: "Resolution",
+                        html: `Hearing the lion's loud roar, the little mouse quickly <span class="lf-past">came</span> to help. He <span class="vocab-word" onclick="showVocab('gnawed', 'Verb 2 (Kata Kerja Lampau)', 'Menggerogoti / menggigit')">gnawed</span> the thick ropes with his sharp teeth until the net <span class="lf-past">broke</span> apart, setting the lion free.`
+                    },
+                    {
+                        structure: "reorientation",
+                        label: "Re-orientation",
+                        html: `<span class="lf-time">From that day on</span>, the lion and the mouse <span class="lf-past">became</span> best friends, proving that even the smallest friend can be the greatest ally.`
+                    }
+                ]
+            },
+            {
+                title: "Malin Kundang",
+                origin: "Folktale • West Sumatra, Indonesia",
+                moral: "Jangan pernah durhaka atau melupakan jasa orang tua yang telah membesarkan kita dengan penuh kasih sayang.",
+                paragraphs: [
+                    {
+                        structure: "orientation",
+                        label: "Orientation",
+                        html: `<span class="lf-time">Long ago</span>, in a small coastal village in West Sumatra, there <span class="lf-past">lived</span> a poor widow named Mande Rubayah and her only son, Malin Kundang.`
+                    },
+                    {
+                        structure: "complication",
+                        label: "Complication",
+                        html: `<span class="lf-time">When</span> Malin <span class="lf-past">grew</span> up, he <span class="lf-past">sailed</span> away to seek a better fortune and <span class="lf-past">became</span> a wealthy <span class="vocab-word" onclick="showVocab('merchant', 'Noun (Kata Benda)', 'Pedagang / saudagar')">merchant</span>. <span class="lf-time">Years later</span>, his grand ship <span class="lf-past">anchored</span> at his home village. His old mother <span class="lf-past">ran</span> to hug him, but Malin felt ashamed of her ragged clothes. He <span class="lf-past">pushed</span> her away and <span class="lf-past">denied</span> knowing her in front of his noble wife.`
+                    },
+                    {
+                        structure: "resolution",
+                        label: "Resolution",
+                        html: `Deeply hurt, his mother <span class="lf-past">prayed</span> to God for justice. <span class="lf-time">Suddenly</span>, a violent storm <span class="lf-past">struck</span> the sea, destroying Malin's ship. Lightning <span class="lf-past">flashed</span>, and Malin Kundang <span class="lf-past">turned</span> into a kneeling stone on the shore.`
+                    },
+                    {
+                        structure: "reorientation",
+                        label: "Re-orientation",
+                        html: `<span class="lf-time">Until today</span>, the stone can still be seen at Air Manis Beach as a timeless lesson to respect and love our parents.`
+                    }
+                ]
+            }
+        ];
+
+        // --- 3. DATA STORY BUILDER (SCRAMBLE) ---
+        const BUILDER_ITEMS_INITIAL = [
+            { id: 'p3', correctOrder: 2, tag: 'Bagian C', text: 'When the race began, the rabbit ran very fast and left the turtle far behind. Feeling overly confident, the rabbit decided to take a nap under a shady tree.' },
+            { id: 'p1', correctOrder: 1, tag: 'Bagian A', text: 'Once upon a time, in a peaceful forest, there lived an arrogant rabbit who loved to boast about his speed in front of a slow-moving turtle.' },
+            { id: 'p4', correctOrder: 4, tag: 'Bagian D', text: 'Finally, all the forest animals cheered for the turtle. The rabbit learned that consistency and humility are far more important than arrogance.' },
+            { id: 'p2', correctOrder: 3, tag: 'Bagian B', text: 'Meanwhile, the turtle kept walking steadily without stopping. By the time the rabbit woke up, the turtle had already crossed the finish line and won the race.' }
+        ];
+        let builderState = [...BUILDER_ITEMS_INITIAL];
+
+        // --- 4. DATA KUIS 10 SOAL ---
+        const QUIZ_QUESTIONS = [
+            {
+                q: "What is the main social function (purpose) of a Narrative Text?",
+                options: [
+                    "To describe how to make something step by step",
+                    "To amuse or entertain the readers with an imaginative story",
+                    "To persuade readers to buy a certain product",
+                    "To report factual news about current events"
+                ],
+                answer: 1,
+                explanation: "Tujuan utama (social function) Narrative Text adalah menghibur pembaca (to amuse/entertain the readers) melalui cerita."
+            },
+            {
+                q: "Which part of Generic Structure introduces the characters, time, and setting of the story?",
+                options: [
+                    "Complication",
+                    "Resolution",
+                    "Orientation",
+                    "Re-orientation"
+                ],
+                answer: 2,
+                explanation: "Orientation adalah paragraf pembuka yang memperkenalkan tokoh (who), waktu (when), dan tempat (where)."
+            },
+            {
+                passage: "\"One day, Toba became furious because Samosir ate his lunch. He shouted angrily and broke his promise to his wife.\"",
+                q: "The paragraph above belongs to which part of the story structure?",
+                options: [
+                    "Orientation",
+                    "Complication",
+                    "Resolution",
+                    "Abstract"
+                ],
+                answer: 1,
+                explanation: "Paragraf ini menunjukkan munculnya masalah/konflik utama (Toba marah dan melanggar janji), sehingga termasuk Complication."
+            },
+            {
+                q: "Which tense is predominantly used in Narrative Text?",
+                options: [
+                    "Simple Present Tense",
+                    "Simple Future Tense",
+                    "Simple Past Tense",
+                    "Present Continuous Tense"
+                ],
+                answer: 2,
+                explanation: "Karena menceritakan peristiwa yang sudah terjadi di masa lampau, Narrative Text menggunakan Simple Past Tense (Verb 2)."
+            },
+            {
+                q: "Complete the sentence with the correct Past Tense verb: 'Malin Kundang _____ away to seek a better life.'",
+                options: [
+                    "sail",
+                    "sails",
+                    "sailed",
+                    "sailing"
+                ],
+                answer: 2,
+                explanation: "Bentuk lampau (Verb 2) dari kata kerja beraturan 'sail' adalah 'sailed'."
+            },
+            {
+                q: "A narrative story where animals speak and act like humans to teach a moral lesson is called...",
+                options: [
+                    "Fable",
+                    "Biography",
+                    "News Item",
+                    "Procedure"
+                ],
+                answer: 0,
+                explanation: "Fable (Fabel) adalah cerita fiksi dengan tokoh hewan yang berperilaku seperti manusia, contohnya The Lion and The Mouse."
+            },
+            {
+                q: "Which of the following words is a 'Time Connective' commonly found in Narrative Text?",
+                options: [
+                    "Therefore",
+                    "Once upon a time",
+                    "However",
+                    "In addition"
+                ],
+                answer: 1,
+                explanation: "'Once upon a time' (Pada zaman dahulu kala) adalah penanda waktu (time connective) khas pembuka cerita naratif."
+            },
+            {
+                passage: "\"Finally, the little mouse gnawed the ropes and freed the lion. From that day on, they became best friends.\"",
+                q: "What is the function of the paragraph above?",
+                options: [
+                    "Orientation",
+                    "Complication",
+                    "Resolution & Re-orientation",
+                    "Identification"
+                ],
+                answer: 2,
+                explanation: "Masalah singa yang terperangkap berhasil diselesaikan oleh tikus (Resolution) dan ditutup dengan hubungan persahabatan mereka (Re-orientation)."
+            },
+            {
+                q: "Change the verb in brackets into Simple Past Tense: 'The golden fish (turn) into a beautiful woman.'",
+                options: [
+                    "turn",
+                    "turns",
+                    "turned",
+                    "turning"
+                ],
+                answer: 2,
+                explanation: "Verb 2 dari 'turn' adalah 'turned'."
+            },
+            {
+                q: "What moral value can we learn from the story of 'Malin Kundang'?",
+                options: [
+                    "We should travel around the world to get rich",
+                    "We must always respect and never forget our parents",
+                    "We should never sail on a big ship",
+                    "Money is more important than family"
+                ],
+                answer: 1,
+                explanation: "Pesan moral utama Malin Kundang adalah kita harus selalu menghormati dan tidak boleh melupakan jasa orang tua."
+            }
+        ];
+
+        // --- STATE UI ---
+        let currentStoryIdx = 0;
+        let showStructureHL = false;
+        let showLanguageHL = false;
+
+        let quizIndex = 0;
+        let quizScoreCount = 0;
+        let quizAnswered = false;
+        let quizAnswers = []; // detail jawaban siswa per soal (dikirim ke Google Sheets)
+
+        // --- FUNGSI NAVIGASI TAB ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update active state Desktop Sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-indigo-50', 'text-indigo-700', 'font-semibold');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-semibold');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+
+            // Update active state Mobile Bottom Nav
+            document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('text-indigo-600');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('text-indigo-600');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Muat ulang Rekap Kelas dari Google Sheets saat tab dibuka
+            if (tabId === 'leaderboard' && window.refreshLeaderboard) window.refreshLeaderboard();
+        }
+
+        // --- KALKULASI PROGRES & UPDATE DASHBOARD ---
+        function calculateProgress(profile) {
+            if (!profile) return 0;
+            let pts = 0;
+            if (profile.materiDone) pts += 25;
+            if (profile.storiesRead && profile.storiesRead.length > 0) pts += 25;
+            if (profile.builderDone) pts += 25;
+            if (profile.quizScore !== null && profile.quizScore !== undefined) pts += 25;
+            return pts;
+        }
+
+        function updateDashboardUI() {
+            const p = window.getStudentProfile ? window.getStudentProfile() : null;
+            if (!p) return;
+
+            const progress = calculateProgress(p);
+            const initials = p.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+            // Sidebar & Header
+            document.getElementById('sidebar-avatar').textContent = initials;
+            document.getElementById('sidebar-name').textContent = p.name;
+            document.getElementById('sidebar-class').textContent = `Kelas ${p.studentClass} • Absen ${p.absen}`;
+            document.getElementById('sidebar-progress-text').textContent = `${progress}%`;
+            document.getElementById('sidebar-progress-bar').style.width = `${progress}%`;
+            document.getElementById('mobile-header-user').textContent = `${p.name} • ${p.studentClass}`;
+
+            // Dashboard cards
+            document.getElementById('dash-name').textContent = p.name;
+            document.getElementById('dash-progress').textContent = `${progress}%`;
+            document.getElementById('dash-quiz-score').textContent = p.quizScore !== null ? `${p.quizScore} / 100` : '-';
+            document.getElementById('dash-builder-status').textContent = p.builderDone ? 'Selesai ✓' : 'Belum Selesai';
+
+            // Badge Logic
+            let badge = 'Story Novice';
+            if (progress === 100 && p.quizScore >= 80) badge = 'Master Storyteller 🏆';
+            else if (progress >= 75) badge = 'Narrative Explorer 🌟';
+            else if (progress >= 25) badge = 'Active Reader 📖';
+            document.getElementById('dash-badge').textContent = badge;
+
+            // Tombol selesai materi
+            const btnMat = document.getElementById('btn-complete-materi');
+            if (p.materiDone) {
+                btnMat.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Materi Sudah Dibaca</span>`;
+                btnMat.classList.replace('bg-emerald-600', 'bg-slate-700');
+            }
+
+            // Render Checklist Peta Belajar
+            const tasks = [
+                { done: p.materiDone, title: '1. Pelajari Modul Konsep Dasar', sub: 'Pengertian, Generic Structure & Past Tense', tab: 'materi' },
+                { done: p.storiesRead && p.storiesRead.length > 0, title: '2. Baca & Analisis Cerita', sub: `Sudah membaca ${p.storiesRead ? p.storiesRead.length : 0} dari 3 cerita`, tab: 'reader' },
+                { done: p.builderDone, title: '3. Tantangan Susun Cerita', sub: 'Urutkan paragraf acak sesuai struktur', tab: 'builder' },
+                { done: p.quizScore !== null, title: '4. Selesaikan Kuis 10 Soal', sub: p.quizScore !== null ? `Skor terbaikmu: ${p.quizScore}` : 'Uji pemahamanmu sekarang', tab: 'quiz' }
+            ];
+
+            document.getElementById('checklist-container').innerHTML = tasks.map(t => `
+                <div onclick="switchTab('${t.tab}')" class="cursor-pointer p-4 rounded-2xl border ${t.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200/80 hover:border-indigo-300'} flex items-center justify-between gap-3 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 text-slate-400'}">
+                            <i class="fa-solid ${t.done ? 'fa-check' : 'fa-arrow-right'} text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${t.title}</p>
+                            <p class="text-xs text-slate-500">${t.sub}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- LOGIKA MODUL MATERI ---
+        function initMateriModule() {
+            const container = document.getElementById('genre-cards');
+            container.innerHTML = GENRES.map((g, i) => `
+                <button onclick="selectGenre(${i})" class="genre-btn p-3 rounded-2xl border ${i === 0 ? 'border-indigo-500 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'} text-center transition">
+                    <i class="fa-solid ${g.icon} text-lg mb-1.5 block text-indigo-600"></i>
+                    <span class="font-display font-bold text-xs block">${g.title}</span>
+                    <span class="text-[11px] text-slate-500">${g.indo}</span>
+                </button>
+            `).join('');
+
+            selectStructure(0);
+        }
+
+        function selectGenre(idx) {
+            document.querySelectorAll('.genre-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = "genre-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-indigo-800 text-center transition";
+                } else {
+                    btn.className = "genre-btn p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-center transition";
+                }
+            });
+            document.getElementById('genre-detail-box').innerHTML = GENRES[idx].desc;
+        }
+
+        function selectStructure(idx) {
+            const colors = ['blue', 'orange', 'emerald', 'purple'];
+            document.querySelectorAll('.struct-btn').forEach((btn, i) => {
+                const c = colors[i];
+                if (i === idx) {
+                    btn.className = `struct-btn p-3.5 rounded-2xl border-2 border-${c}-500 bg-${c}-50 text-left transition`;
+                } else {
+                    btn.className = `struct-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition`;
+                }
+            });
+
+            const s = STRUCTURES[idx];
+            const box = document.getElementById('structure-content-box');
+            box.className = `p-5 rounded-2xl bg-${s.color}-50/60 border border-${s.color}-200 transition-all space-y-2`;
+            box.innerHTML = `
+                <h4 class="font-display font-bold text-base text-slate-900">${s.name}</h4>
+                <p class="text-sm text-slate-700 leading-relaxed">${s.desc}</p>
+                <div class="bg-white/90 p-3 rounded-xl border border-slate-200/80 text-xs text-slate-700 mt-2">
+                    <span class="font-bold text-slate-900 block mb-0.5">Contoh Paragraf:</span>
+                    <em>${s.example}</em>
+                </div>
+            `;
+        }
+
+        function checkMiniGrammar(isCorrect, btnEl) {
+            const fb = document.getElementById('mini-gram-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = "text-xs mt-2.5 font-semibold text-emerald-700 bg-emerald-100/80 p-2.5 rounded-xl";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Tepat sekali! Kata <strong>lived</strong> adalah bentuk lampau (Verb 2) dari <em>live</em>.`;
+            } else {
+                fb.className = "text-xs mt-2.5 font-semibold text-rose-700 bg-rose-100/80 p-2.5 rounded-xl";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Kurang tepat. Kata <em>is</em> adalah Present Tense. Untuk cerita masa lalu, gunakan Verb 2 (<strong>lived</strong>).`;
+            }
+        }
+
+        function markModuleCompleted() {
+            const p = window.getStudentProfile();
+            if (!p) return;
+            p.materiDone = true;
+            window.setStudentProfile(p);
+            showToast("Hebat! Modul Materi ditandai selesai (+25% progres).", "success");
+        }
+
+        // --- LOGIKA STORY READER ---
+        function loadStory(idx) {
+            currentStoryIdx = idx;
+            document.querySelectorAll('.story-select-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = "story-select-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition";
+                } else {
+                    btn.className = "story-select-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition";
+                }
+            });
+            renderStory();
+        }
+
+        function renderStory() {
+            const story = STORIES[currentStoryIdx];
+            const container = document.getElementById('story-container');
+            document.getElementById('story-moral').textContent = story.moral;
+
+            container.className = `bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5 ${showLanguageHL ? 'show-lf' : ''}`;
+
+            container.innerHTML = `
+                <div class="border-b border-slate-100 pb-4">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">${story.origin}</span>
+                    <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-1">${story.title}</h3>
+                </div>
+                <div class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+                    ${story.paragraphs.map(p => `
+                        <div class="transition-all duration-300 ${showStructureHL ? 'hl-' + p.structure : ''}">
+                            ${showStructureHL ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/80 text-slate-800 mb-1.5 shadow-2xs">${p.label}</span>` : ''}
+                            <p>${p.html}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function toggleStructureHighlight() {
+            showStructureHL = !showStructureHL;
+            document.getElementById('status-hl-struct').textContent = showStructureHL ? 'ON' : 'OFF';
+            updateLegendVisibility();
+            renderStory();
+        }
+
+        function toggleLanguageHighlight() {
+            showLanguageHL = !showLanguageHL;
+            document.getElementById('status-hl-lf').textContent = showLanguageHL ? 'ON' : 'OFF';
+            updateLegendVisibility();
+            renderStory();
+        }
+
+        function updateLegendVisibility() {
+            const legend = document.getElementById('reader-legend');
+            if (showStructureHL || showLanguageHL) {
+                legend.classList.remove('hidden');
+            } else {
+                legend.classList.add('hidden');
+            }
+        }
+
+        function markStoryRead() {
+            const p = window.getStudentProfile();
+            if (!p) return;
+            if (!p.storiesRead) p.storiesRead = [];
+            const title = STORIES[currentStoryIdx].title;
+            if (!p.storiesRead.includes(title)) {
+                p.storiesRead.push(title);
+                window.setStudentProfile(p);
+                showToast(`Cerita "${title}" selesai dibaca!`, "success");
+            } else {
+                showToast("Kamu sudah menandai cerita ini selesai dibaca.", "info");
+            }
+        }
+
+        // Glosarium Modal
+        function showVocab(word, type, meaning) {
+            document.getElementById('vocab-word-title').textContent = word;
+            document.getElementById('vocab-word-type').textContent = type;
+            document.getElementById('vocab-word-meaning').textContent = meaning;
+            const modal = document.getElementById('vocab-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function hideVocabModal() {
+            const modal = document.getElementById('vocab-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeVocabModal(e) {
+            if (e.target.id === 'vocab-modal') hideVocabModal();
+        }
+
+        // --- LOGIKA STORY BUILDER ---
+        function renderBuilder() {
+            const list = document.getElementById('builder-list');
+            list.innerHTML = builderState.map((item, index) => `
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-center gap-3 sm:gap-4 transition">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 font-display font-bold text-sm flex items-center justify-center shrink-0">
+                        ${index + 1}
+                    </div>
+                    <p class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed">${item.text}</p>
+                    <div class="flex flex-col gap-1 shrink-0">
+                        <button onclick="moveBuilderItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-2 rounded-lg border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 disabled:pointer-events-none transition" title="Geser Naik">
+                            <i class="fa-solid fa-chevron-up text-xs"></i>
+                        </button>
+                        <button onclick="moveBuilderItem(${index}, 1)" ${index === builderState.length - 1 ? 'disabled' : ''} class="p-2 rounded-lg border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-30 disabled:pointer-events-none transition" title="Geser Turun">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function moveBuilderItem(idx, direction) {
+            const newIdx = idx + direction;
+            if (newIdx < 0 || newIdx >= builderState.length) return;
+            const temp = builderState[idx];
+            builderState[idx] = builderState[newIdx];
+            builderState[newIdx] = temp;
+            document.getElementById('builder-result-box').classList.add('hidden');
+            renderBuilder();
+        }
+
+        function resetBuilder() {
+            builderState = [...BUILDER_ITEMS_INITIAL];
+            document.getElementById('builder-result-box').classList.add('hidden');
+            renderBuilder();
+        }
+
+        function checkBuilderOrder() {
+            const isAllCorrect = builderState.every((item, idx) => item.correctOrder === idx + 1);
+
+            // Kirim detail susunan siswa ke Google Sheets (sheet "Hasil")
+            const builderCorrect = builderState.filter((item, idx) => item.correctOrder === idx + 1).length;
+            if (window.submitHasil) {
+                window.submitHasil({
+                    activity: 'Susun Cerita (Bermain)',
+                    benar: builderCorrect,
+                    salah: builderState.length - builderCorrect,
+                    skor: Math.round((builderCorrect / builderState.length) * 100),
+                    details: builderState.map((item, idx) =>
+                        item.correctOrder === idx + 1
+                            ? `Posisi ${idx + 1}: ${item.tag} ✓`
+                            : `Posisi ${idx + 1}: ${item.tag} ✗ (seharusnya posisi ${item.correctOrder})`)
+                });
+            }
+            const box = document.getElementById('builder-result-box');
+            box.classList.remove('hidden');
+
+            if (isAllCorrect) {
+                box.className = "p-5 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 space-y-1";
+                box.innerHTML = `
+                    <p class="font-display font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span>Luar Biasa! Urutan Struktur Cerita Tepat 100%!</span>
+                    </p>
+                    <p class="text-xs text-emerald-800">Urutan: 1. Orientation (Pengenalan kelinci & kura-kura) → 2. Complication (Kelinci tertidur saat balapan) → 3. Resolution (Kura-kura menang) → 4. Re-orientation (Pesan moral).</p>
+                `;
+                const p = window.getStudentProfile();
+                if (p && !p.builderDone) {
+                    p.builderDone = true;
+                    window.setStudentProfile(p);
+                    showToast("Tantangan Susun Cerita Selesai! (+25% progres)", "success");
+                }
+            } else {
+                const correctCount = builderState.filter((item, idx) => item.correctOrder === idx + 1).length;
+                box.className = "p-5 rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 space-y-1";
+                box.innerHTML = `
+                    <p class="font-display font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        <span>Belum Sepenuhnya Tepat (${correctCount} dari 4 posisi sudah benar)</span>
+                    </p>
+                    <p class="text-xs text-amber-800">Tips: Cari paragraf yang diawali <em>"Once upon a time..."</em> untuk posisi ke-1 (Orientation), dan akhiri dengan <em>"Finally..."</em> untuk posisi ke-4.</p>
+                `;
+            }
+        }
+
+        // --- LOGIKA KUIS 10 SOAL ---
+        function renderQuizQuestion() {
+            const qObj = QUIZ_QUESTIONS[quizIndex];
+            quizAnswered = false;
+
+            document.getElementById('quiz-progress-badge').textContent = `Soal ${quizIndex + 1} dari ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-bar').style.width = `${((quizIndex + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+
+            const passageEl = document.getElementById('quiz-passage');
+            if (qObj.passage) {
+                passageEl.textContent = qObj.passage;
+                passageEl.classList.remove('hidden');
+            } else {
+                passageEl.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-question-text').textContent = `${quizIndex + 1}. ${qObj.q}`;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.disabled = true;
+            document.getElementById('btn-next-label').textContent = quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Lihat Nilai Akhir' : 'Soal Berikutnya';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('quiz-options').innerHTML = qObj.options.map((opt, i) => `
+                <button onclick="selectQuizOption(${i})" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3.5 text-sm">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+                    <span class="font-medium text-slate-800">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const qObj = QUIZ_QUESTIONS[quizIndex];
+            const isCorrect = selectedIdx === qObj.answer;
+            if (isCorrect) quizScoreCount++;
+
+            // Catat jawaban siswa untuk dikirim ke sheet "Hasil"
+            const optLetters = ['A', 'B', 'C', 'D'];
+            quizAnswers[quizIndex] = isCorrect
+                ? `${optLetters[selectedIdx]} ✓`
+                : `${optLetters[selectedIdx]} ✗ (kunci: ${optLetters[qObj.answer]})`;
+
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qObj.answer) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3.5 text-sm";
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = "quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3.5 text-sm";
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                fb.className = "p-4 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs sm:text-sm";
+                fb.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Jawaban Benar!</p><p>${qObj.explanation}</p>`;
+            } else {
+                fb.className = "p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 text-xs sm:text-sm";
+                fb.innerHTML = `<p class="font-bold mb-1"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i>Kurang Tepat</p><p>${qObj.explanation}</p>`;
+            }
+
+            document.getElementById('btn-next-question').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (quizIndex < QUIZ_QUESTIONS.length - 1) {
+                quizIndex++;
+                renderQuizQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const finalScore = quizScoreCount * 10;
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.remove('hidden');
+
+            const p = window.getStudentProfile();
+            if (p) {
+                document.getElementById('cert-student-name').textContent = p.name;
+                document.getElementById('cert-student-class').textContent = `Kelas ${p.studentClass} • Absen ${p.absen}`;
+                
+                // Simpan skor tertinggi ke profil & Firestore
+                if (p.quizScore === null || finalScore > p.quizScore) {
+                    p.quizScore = finalScore;
+                }
+                p.quizAttempts = (p.quizAttempts || 0) + 1;
+                window.setStudentProfile(p);
+            }
+
+            // Kirim detail hasil ke Google Sheets (sheet "Hasil")
+            if (window.submitHasil) {
+                window.submitHasil({
+                    activity: 'Kuis (Berlatih)',
+                    benar: quizScoreCount,
+                    salah: QUIZ_QUESTIONS.length - quizScoreCount,
+                    skor: finalScore,
+                    details: quizAnswers.slice()
+                });
+            }
+
+            document.getElementById('cert-score').textContent = finalScore;
+            let pred = "Terus Berlatih! Kamu Pasti Bisa.";
+            if (finalScore >= 90) pred = "Luar Biasa! Penguasaan Materi Sangat Baik 🌟";
+            else if (finalScore >= 75) pred = "Bagus Sekali! Sudah Memahami Materi 👍";
+            document.getElementById('cert-predicate').textContent = pred;
+
+            showToast(`Kuis selesai! Nilai kamu: ${finalScore}`, "success");
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            quizScoreCount = 0;
+            quizAnswers = [];
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // --- TOAST NOTIFICATION ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-0 opacity-100 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Inisialisasi konten awal saat DOM siap
+        window.addEventListener('DOMContentLoaded', () => {
+            initMateriModule();
+            renderStory();
+            renderBuilder();
+            renderQuizQuestion();
+        });
+    </script>
+</body>
+</html>
