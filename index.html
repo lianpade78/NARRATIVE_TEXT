@@ -169,31 +169,51 @@
             </div>
 
             <!-- Form Masuk Siswa -->
-            <form id="student-login-form" class="space-y-4">
+            <form id="student-login-form" class="space-y-4" autocomplete="off">
+                <div id="roster-status" class="hidden"></div>
+
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                            <i class="fa-solid fa-user"></i>
-                        </span>
-                        <input type="text" id="input-name" required placeholder="Contoh: Raka Pratama" 
-                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                    <select id="input-class" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        <option value="">Memuat…</option>
+                    </select>
+                </div>
+
+                <!-- Mode normal: pilih nama dari daftar siswa + PIN -->
+                <div id="login-roster-fields" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Nama Siswa</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <select id="input-student" disabled class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition disabled:opacity-60">
+                                <option value="">Pilih kelas dulu…</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">PIN</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="input-pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN dari gurumu"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
-                        <select id="input-class" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                            <option value="X-1">Kelas X-1</option>
-                            <option value="X-2">Kelas X-2</option>
-                            <option value="X-3">Kelas X-3</option>
-                            <option value="X-4">Kelas X-4</option>
-                        </select>
+                <!-- Mode demo (hanya tampil bila GAS_URL belum diisi) -->
+                <div id="login-manual-fields" class="hidden grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Nama</label>
+                        <input type="text" id="input-name" placeholder="Contoh: Raka Pratama"
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">No. Absen</label>
-                        <input type="number" id="input-absen" min="1" max="40" required placeholder="1 - 25" 
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Absen</label>
+                        <input type="number" id="input-absen" min="1" max="40" placeholder="1-25"
                             class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                     </div>
                 </div>
@@ -1172,12 +1192,14 @@
         // ║  GANTI LINK DI BAWAH INI dengan URL Web App Google Apps      ║
         // ║  Script Anda (berakhiran /exec).                             ║
         // ╚══════════════════════════════════════════════════════════════╝
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbwkV8nXw06sF1vYfy_fi-zD0p-hV0yuqa7d9N7c1KmH7lDCLYKAqJm3CuadA-qcbjXM/exec";
+        const GAS_URL = "URL_GAS_ANDA_DISINI";
 
         // Interval penyegaran Rekap Kelas (milidetik) saat siswa sudah login
         const LEADERBOARD_REFRESH_MS = 15000;
 
         let studentProfile = null;
+        let sessionToken = null;      // token sesi dari server (diterbitkan saat login PIN)
+        let rosterData = {};          // { "X-1": [{absen, name}, ...] }
         let allStudentsList = [];
         let currentLbFilter = 'ALL';
         let leaderboardTimer = null;
@@ -1197,10 +1219,12 @@
             return json;
         }
 
-        // Content-Type text/plain agar browser tidak mengirim preflight (CORS) ke GAS
+        // Content-Type text/plain agar browser tidak mengirim preflight (CORS) ke GAS.
+        // Hanya error JARINGAN yang diulang; penolakan dari server (mis. PIN salah) tidak diulang.
         async function gasPost(payload, retries = 2) {
             let lastErr;
             for (let i = 0; i <= retries; i++) {
+                let json;
                 try {
                     const res = await fetch(GAS_URL, {
                         method: 'POST',
@@ -1208,19 +1232,31 @@
                         body: JSON.stringify(payload)
                     });
                     if (!res.ok) throw new Error('HTTP ' + res.status);
-                    const json = await res.json();
-                    if (!json.ok) throw new Error(json.error || 'Server error');
-                    return json;
+                    json = await res.json();
                 } catch (err) {
                     lastErr = err;
                     await new Promise(r => setTimeout(r, 700 * (i + 1)));
+                    continue;
                 }
+                if (!json.ok) {
+                    const e = new Error(json.error || 'Server error');
+                    e.code = json.code || '';
+                    e.logical = true;
+                    throw e;
+                }
+                return json;
             }
             throw lastErr;
         }
 
-        function makeStudentId(cls, absen, name) {
-            return `${cls}_${absen}_${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+        // Sesi habis / token tidak valid -> kembali ke layar login
+        function handleAuthError(err) {
+            if (err && err.code === 'SESSION_EXPIRED') {
+                showToast('Sesi berakhir. Silakan login ulang.', 'warning');
+                window.logoutStudent();
+                return true;
+            }
+            return false;
         }
 
         function normalizeProfile(d) {
@@ -1276,11 +1312,11 @@
         }
 
         async function syncSoalToSheet() {
-            if (!gasReady()) return;
+            if (!gasReady() || !sessionToken) return;
             try {
-                await gasPost({ action: 'syncSoal', rows: buildSoalRows() }, 1);
+                await gasPost({ action: 'syncSoal', token: sessionToken, rows: buildSoalRows() }, 1);
             } catch (err) {
-                console.warn('Sinkron Data Soal gagal:', err);
+                if (!handleAuthError(err)) console.warn('Sinkron Data Soal gagal:', err);
             }
         }
 
@@ -1289,16 +1325,17 @@
             if (!studentProfile) return;
             updateDashboardUI();
 
-            if (!gasReady()) {
-                // Mode offline: rekap hanya menampilkan siswa yang sedang aktif
+            if (!gasReady() || !sessionToken) {
+                // Mode demo/offline: rekap hanya menampilkan siswa yang sedang aktif
                 allStudentsList = [{ ...studentProfile }];
                 renderLeaderboard();
                 return;
             }
             try {
-                await gasPost({ action: 'saveProgress', profile: studentProfile });
+                await gasPost({ action: 'saveProgress', token: sessionToken, profile: studentProfile });
                 refreshLeaderboard();
             } catch (err) {
+                if (handleAuthError(err)) return;
                 console.error('Gagal menyimpan progres ke Google Sheets:', err);
                 if (!cloudWarned) {
                     cloudWarned = true;
@@ -1309,15 +1346,13 @@
 
         // ---------- Simpan hasil pengerjaan -> sheet "Hasil" ----------
         // data: { activity, benar, salah, skor, details: [string, ...] }
+        // Identitas siswa (nama/kelas/absen) diambil server dari token, bukan dari browser.
         window.submitHasil = async function (data) {
-            if (!studentProfile) return;
-            if (!gasReady()) return;
+            if (!studentProfile || !gasReady() || !sessionToken) return;
             try {
                 await gasPost({
                     action: 'saveHasil',
-                    name: studentProfile.name,
-                    studentClass: studentProfile.studentClass,
-                    absen: studentProfile.absen,
+                    token: sessionToken,
                     activity: data.activity,
                     benar: data.benar,
                     salah: data.salah,
@@ -1326,6 +1361,7 @@
                 });
                 showToast('Hasil pengerjaan tersimpan ke Google Sheets ✓', 'success');
             } catch (err) {
+                if (handleAuthError(err)) return;
                 console.error('Gagal menyimpan hasil:', err);
                 showToast('Hasil belum terkirim ke Google Sheets. Coba lagi nanti.', 'warning');
             }
@@ -1360,70 +1396,148 @@
             leaderboardTimer = null;
         }
 
-        // ---------- Form Login Siswa ----------
-        document.getElementById('student-login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('input-name').value.trim();
-            const studentClass = document.getElementById('input-class').value;
-            const absen = parseInt(document.getElementById('input-absen').value, 10);
+        // ---------- Login: Kelas -> Nama (dari "Daftar Siswa") -> PIN ----------
+        const loginEls = () => ({
+            cls: document.getElementById('input-class'),
+            stu: document.getElementById('input-student'),
+            pin: document.getElementById('input-pin'),
+            status: document.getElementById('roster-status'),
+            rosterBox: document.getElementById('login-roster-fields'),
+            manualBox: document.getElementById('login-manual-fields')
+        });
 
-            if (!name || isNaN(absen)) {
-                showToast("Mohon lengkapi nama dan nomor absen!", "error");
+        function setRosterStatus(html, tone) {
+            const { status } = loginEls();
+            if (!html) { status.classList.add('hidden'); status.innerHTML = ''; return; }
+            const color = tone === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : tone === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-800'
+                        : 'bg-slate-50 border-slate-200 text-slate-600';
+            status.className = `text-xs rounded-xl border px-3.5 py-2.5 ${color}`;
+            status.innerHTML = html;
+        }
+
+        function fillStudentSelect(cls) {
+            const { stu } = loginEls();
+            const list = rosterData[cls] || [];
+            stu.innerHTML = '<option value="">Pilih namamu…</option>' +
+                list.map(s => `<option value="${s.absen}">${s.absen}. ${escapeHTML(s.name)}</option>`).join('');
+            stu.disabled = list.length === 0;
+        }
+
+        async function loadRoster() {
+            const { cls, stu, rosterBox, manualBox } = loginEls();
+
+            // Mode demo: GAS_URL belum diisi -> login manual tanpa PIN
+            if (!gasReady()) {
+                rosterBox.classList.add('hidden');
+                manualBox.classList.remove('hidden');
+                cls.innerHTML = ['X-1', 'X-2', 'X-3', 'X-4'].map(c => `<option value="${c}">Kelas ${c}</option>`).join('');
+                setRosterStatus('<i class="fa-solid fa-flask mr-1.5"></i>Mode demo: <code>GAS_URL</code> belum diisi, data tidak disimpan.', 'warn');
                 return;
             }
 
+            rosterBox.classList.remove('hidden');
+            manualBox.classList.add('hidden');
+            cls.innerHTML = '<option value="">Memuat…</option>';
+            cls.disabled = true; stu.disabled = true;
+            setRosterStatus('<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Memuat daftar siswa…');
+
+            try {
+                const res = await gasGet({ action: 'roster' });
+                rosterData = (res.data && res.data.classes) || {};
+                const names = Object.keys(rosterData).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+                if (names.length === 0) {
+                    cls.innerHTML = '<option value="">—</option>';
+                    setRosterStatus('Daftar siswa belum diisi oleh guru. Hubungi gurumu.', 'warn');
+                    return;
+                }
+                cls.innerHTML = '<option value="">Pilih kelas…</option>' +
+                    names.map(c => `<option value="${escapeHTML(c)}">Kelas ${escapeHTML(c)}</option>`).join('');
+                cls.disabled = false;
+                stu.innerHTML = '<option value="">Pilih kelas dulu…</option>';
+                setRosterStatus('');
+            } catch (err) {
+                console.error('Gagal memuat roster:', err);
+                cls.innerHTML = '<option value="">—</option>';
+                setRosterStatus('Gagal memuat daftar siswa. <button type="button" id="btn-retry-roster" class="underline font-semibold">Coba lagi</button>', 'error');
+                document.getElementById('btn-retry-roster').addEventListener('click', loadRoster);
+            }
+        }
+
+        document.getElementById('input-class').addEventListener('change', (e) => {
+            if (gasReady()) fillStudentSelect(e.target.value);
+        });
+        loadRoster();
+
+        function enterApp(message) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            showToast(message, "success");
+            updateDashboardUI();
+            switchTab('dashboard');
+        }
+
+        document.getElementById('student-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const { cls, stu, pin } = loginEls();
             const btn = document.getElementById('btn-login-submit');
             const resetBtn = () => {
                 btn.disabled = false;
                 btn.innerHTML = `<span>Mulai Belajar Sekarang</span><i class="fa-solid fa-arrow-right"></i>`;
             };
-            btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memuat Profil...</span>`;
 
-            const safeId = makeStudentId(studentClass, absen, name);
-
-            // Cek apakah siswa sudah pernah login sebelumnya (sheet "Progres")
-            let existingData = null;
-            if (gasReady()) {
-                try {
-                    const res = await gasGet({ action: 'getProfile', id: safeId });
-                    if (res.data) existingData = normalizeProfile(res.data);
-                } catch (err) {
-                    // Batalkan login agar progres lama tidak tertimpa data kosong
-                    console.error('Gagal mengambil profil:', err);
-                    showToast('Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.', 'error');
-                    resetBtn();
-                    return;
-                }
-            } else {
-                showToast('GAS_URL belum diisi — berjalan dalam mode offline (data tidak tersimpan).', 'warning');
+            // ----- Mode demo (tanpa server) -----
+            if (!gasReady()) {
+                const name = document.getElementById('input-name').value.trim();
+                const absen = parseInt(document.getElementById('input-absen').value, 10);
+                if (!name || isNaN(absen)) { showToast("Mohon lengkapi nama dan nomor absen!", "error"); return; }
+                sessionToken = null;
+                studentProfile = { name, studentClass: cls.value, absen, materiDone: false, storiesRead: [], builderDone: false, quizScore: null, quizAttempts: 0 };
+                await saveStudentProgress();
+                enterApp(`Selamat datang, ${studentProfile.name}! (mode demo)`);
+                return;
             }
 
-            studentProfile = existingData || {
-                name: name,
-                studentClass: studentClass,
-                absen: absen,
-                materiDone: false,
-                storiesRead: [],
-                builderDone: false,
-                quizScore: null,
-                quizAttempts: 0
-            };
+            // ----- Mode normal: verifikasi PIN di server -----
+            if (!cls.value || !stu.value) { showToast("Pilih kelas dan namamu terlebih dahulu.", "error"); return; }
+            if (!pin.value.trim()) { showToast("Masukkan PIN kamu.", "error"); return; }
 
-            await saveStudentProgress();
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa PIN...</span>`;
 
-            // Pindah ke App Shell
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            resetBtn();
+            try {
+                const res = await gasPost({
+                    action: 'login',
+                    studentClass: cls.value,
+                    absen: Number(stu.value),
+                    pin: pin.value.trim()
+                }, 1);
 
-            showToast(`Selamat datang, ${studentProfile.name}!`, "success");
-            updateDashboardUI();
-            switchTab('dashboard');
+                sessionToken = res.data.token;
+                const s = res.data.student;
+                studentProfile = res.data.profile ? normalizeProfile(res.data.profile) : {
+                    name: s.name, studentClass: s.studentClass, absen: Number(s.absen),
+                    materiDone: false, storiesRead: [], builderDone: false, quizScore: null, quizAttempts: 0
+                };
+                pin.value = '';
 
-            // Latar belakang: sinkron Data Soal & mulai pantau Rekap Kelas
-            syncSoalToSheet();
-            startLeaderboardPolling();
+                await saveStudentProgress();
+                enterApp(`Selamat datang, ${studentProfile.name}!`);
+                resetBtn();
+
+                // Latar belakang: sinkron Data Soal & mulai pantau Rekap Kelas
+                syncSoalToSheet();
+                startLeaderboardPolling();
+            } catch (err) {
+                console.error('Login gagal:', err);
+                pin.value = '';
+                if (err.logical) {
+                    showToast(err.message, 'error');   // mis. "PIN salah. Sisa percobaan: 3."
+                } else {
+                    showToast('Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.', 'error');
+                }
+                resetBtn();
+            }
         });
 
         // Ekspos fungsi ke window agar bisa dipanggil dari HTML onclick
@@ -1431,9 +1545,13 @@
             // Hentikan suara (Text-to-Speech) bila sedang berjalan
             if (window.speechSynthesis) window.speechSynthesis.cancel();
             studentProfile = null;
+            sessionToken = null;
             stopLeaderboardPolling();
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            const btn = document.getElementById('btn-login-submit');
+            btn.disabled = false;
+            btn.innerHTML = `<span>Mulai Belajar Sekarang</span><i class="fa-solid fa-arrow-right"></i>`;
             showToast("Silakan masuk dengan akun siswa lain.", "info");
         };
 
