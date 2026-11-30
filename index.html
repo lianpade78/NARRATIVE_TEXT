@@ -1212,11 +1212,48 @@
 
         // ---------- Helper HTTP ----------
         async function gasGet(params) {
-            const res = await fetch(GAS_URL + '?' + new URLSearchParams(params).toString());
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const json = await res.json();
-            if (!json.ok) throw new Error(json.error || 'Server error');
+            let res;
+            try {
+                res = await fetch(GAS_URL + '?' + new URLSearchParams(params).toString());
+            } catch (e) {
+                const err = new Error('Tidak dapat menjangkau server');
+                err.code = 'NETWORK';
+                throw err;
+            }
+            if (!res.ok) {
+                const err = new Error('HTTP ' + res.status);
+                err.code = 'HTTP';
+                throw err;
+            }
+            let json;
+            try {
+                json = await res.json();
+            } catch (e) {
+                const err = new Error('Respons server bukan JSON');
+                err.code = 'NOT_JSON';
+                throw err;
+            }
+            if (!json.ok) {
+                const err = new Error(json.error || 'Server error');
+                err.code = json.code || 'SERVER';
+                err.logical = true;
+                throw err;
+            }
             return json;
+        }
+
+        // Ubah error teknis menjadi penjelasan yang bisa ditindaklanjuti
+        function describeGasError(err) {
+            const m = (err && err.message) || '';
+            if (/Aksi tidak dikenal/i.test(m))
+                return 'Backend Apps Script masih versi lama. Di Apps Script: Terapkan → Kelola deployment → ✏️ → Versi baru → Terapkan.';
+            if (err && (err.code === 'NOT_JSON' || err.name === 'SyntaxError'))
+                return 'Server tidak mengembalikan data yang valid. Periksa bahwa URL berakhiran /exec dan script sudah diotorisasi (jalankan setupAwal).';
+            if (err && err.code === 'NETWORK')
+                return 'Tidak dapat menjangkau server. Periksa internet, GAS_URL, dan pastikan akses deployment = "Siapa saja (Anyone)".';
+            if (err && err.code === 'HTTP')
+                return m + '. Periksa GAS_URL dan pengaturan deployment.';
+            return m || 'Kesalahan tidak diketahui.';
         }
 
         // Content-Type text/plain agar browser tidak mengirim preflight (CORS) ke GAS.
@@ -1459,7 +1496,9 @@
             } catch (err) {
                 console.error('Gagal memuat roster:', err);
                 cls.innerHTML = '<option value="">—</option>';
-                setRosterStatus('Gagal memuat daftar siswa. <button type="button" id="btn-retry-roster" class="underline font-semibold">Coba lagi</button>', 'error');
+                setRosterStatus(
+                    'Gagal memuat daftar siswa.<br><span class="opacity-80">' + escapeHTML(describeGasError(err)) + '</span> ' +
+                    '<button type="button" id="btn-retry-roster" class="underline font-semibold">Coba lagi</button>', 'error');
                 document.getElementById('btn-retry-roster').addEventListener('click', loadRoster);
             }
         }
@@ -1534,7 +1573,7 @@
                 if (err.logical) {
                     showToast(err.message, 'error');   // mis. "PIN salah. Sisa percobaan: 3."
                 } else {
-                    showToast('Tidak dapat terhubung ke server. Periksa internet lalu coba lagi.', 'error');
+                    showToast(describeGasError(err), 'error');
                 }
                 resetBtn();
             }
